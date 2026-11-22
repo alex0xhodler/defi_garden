@@ -616,26 +616,6 @@
       "permanent": true
     },
     {
-      "source": "/pools/concrete-ctwlficx-prime-ethereum",
-      "destination": "/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/ko/pools/concrete-ctwlficx-prime-ethereum",
-      "destination": "/ko/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/pt/pools/concrete-ctwlficx-prime-ethereum",
-      "destination": "/pt/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/es/pools/concrete-ctwlficx-prime-ethereum",
-      "destination": "/es/chains/ethereum",
-      "permanent": true
-    },
-    {
       "source": "/pools/curve-dex-eth-steth-ethereum",
       "destination": "/chains/ethereum",
       "permanent": true
@@ -816,6 +796,26 @@
       "permanent": true
     },
     {
+      "source": "/pools/justlend-v1-usdt-tron",
+      "destination": "/chains/tron",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/justlend-v1-usdt-tron",
+      "destination": "/ko/chains/tron",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/justlend-v1-usdt-tron",
+      "destination": "/pt/chains/tron",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/justlend-v1-usdt-tron",
+      "destination": "/es/chains/tron",
+      "permanent": true
+    },
+    {
       "source": "/pools/kamino-lend-dsol-solana",
       "destination": "/chains/solana",
       "permanent": true
@@ -933,6 +933,26 @@
     {
       "source": "/es/pools/morpho-blue-prime-ethereum",
       "destination": "/es/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/pools/morpho-blue-sparkusdc-base",
+      "destination": "/chains/base",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/morpho-blue-sparkusdc-base",
+      "destination": "/ko/chains/base",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/morpho-blue-sparkusdc-base",
+      "destination": "/pt/chains/base",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/morpho-blue-sparkusdc-base",
+      "destination": "/es/chains/base",
       "permanent": true
     },
     {
@@ -1256,22 +1276,22 @@
       "permanent": true
     },
     {
-      "source": "/pools/sparklend-usds-ethereum-0ed981",
+      "source": "/pools/sparklend-usds-ethereum-spk-farming-pool",
       "destination": "/chains/ethereum",
       "permanent": true
     },
     {
-      "source": "/ko/pools/sparklend-usds-ethereum-0ed981",
+      "source": "/ko/pools/sparklend-usds-ethereum-spk-farming-pool",
       "destination": "/ko/chains/ethereum",
       "permanent": true
     },
     {
-      "source": "/pt/pools/sparklend-usds-ethereum-0ed981",
+      "source": "/pt/pools/sparklend-usds-ethereum-spk-farming-pool",
       "destination": "/pt/chains/ethereum",
       "permanent": true
     },
     {
-      "source": "/es/pools/sparklend-usds-ethereum-0ed981",
+      "source": "/es/pools/sparklend-usds-ethereum-spk-farming-pool",
       "destination": "/es/chains/ethereum",
       "permanent": true
     },
@@ -1292,26 +1312,6 @@
     },
     {
       "source": "/es/pools/sparklend-wsteth-ethereum",
-      "destination": "/es/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/pools/stader-ethx-ethereum",
-      "destination": "/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/ko/pools/stader-ethx-ethereum",
-      "destination": "/ko/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/pt/pools/stader-ethx-ethereum",
-      "destination": "/pt/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/es/pools/stader-ethx-ethereum",
       "destination": "/es/chains/ethereum",
       "permanent": true
     },
