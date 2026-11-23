@@ -616,6 +616,26 @@
       "permanent": true
     },
     {
+      "source": "/pools/concrete-ctwlficx-prime-ethereum",
+      "destination": "/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/concrete-ctwlficx-prime-ethereum",
+      "destination": "/ko/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/concrete-ctwlficx-prime-ethereum",
+      "destination": "/pt/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/concrete-ctwlficx-prime-ethereum",
+      "destination": "/es/chains/ethereum",
+      "permanent": true
+    },
+    {
       "source": "/pools/curve-dex-eth-steth-ethereum",
       "destination": "/chains/ethereum",
       "permanent": true
@@ -693,26 +713,6 @@
     {
       "source": "/es/pools/hyperlend-pooled-khype-hyperliquid-l1",
       "destination": "/es/chains/hyperliquid-l1",
-      "permanent": true
-    },
-    {
-      "source": "/pools/jpool-jsol-solana",
-      "destination": "/chains/solana",
-      "permanent": true
-    },
-    {
-      "source": "/ko/pools/jpool-jsol-solana",
-      "destination": "/ko/chains/solana",
-      "permanent": true
-    },
-    {
-      "source": "/pt/pools/jpool-jsol-solana",
-      "destination": "/pt/chains/solana",
-      "permanent": true
-    },
-    {
-      "source": "/es/pools/jpool-jsol-solana",
-      "destination": "/es/chains/solana",
       "permanent": true
     },
     {
@@ -833,6 +833,26 @@
     {
       "source": "/es/pools/kamino-lend-dsol-solana",
       "destination": "/es/chains/solana",
+      "permanent": true
+    },
+    {
+      "source": "/pools/kinetiq-khype-khype-hyperliquid-l1",
+      "destination": "/chains/hyperliquid-l1",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/kinetiq-khype-khype-hyperliquid-l1",
+      "destination": "/ko/chains/hyperliquid-l1",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/kinetiq-khype-khype-hyperliquid-l1",
+      "destination": "/pt/chains/hyperliquid-l1",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/kinetiq-khype-khype-hyperliquid-l1",
+      "destination": "/es/chains/hyperliquid-l1",
       "permanent": true
     },
     {
@@ -1333,26 +1353,6 @@
     {
       "source": "/es/pools/stakewise-v3-eth-ethereum",
       "destination": "/es/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/pools/the-vault-liquid-staking-vsol-solana",
-      "destination": "/chains/solana",
-      "permanent": true
-    },
-    {
-      "source": "/ko/pools/the-vault-liquid-staking-vsol-solana",
-      "destination": "/ko/chains/solana",
-      "permanent": true
-    },
-    {
-      "source": "/pt/pools/the-vault-liquid-staking-vsol-solana",
-      "destination": "/pt/chains/solana",
-      "permanent": true
-    },
-    {
-      "source": "/es/pools/the-vault-liquid-staking-vsol-solana",
-      "destination": "/es/chains/solana",
       "permanent": true
     },
     {
