@@ -816,6 +816,26 @@
       "permanent": true
     },
     {
+      "source": "/pools/justlend-v1-usdt-tron",
+      "destination": "/chains/tron",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/justlend-v1-usdt-tron",
+      "destination": "/ko/chains/tron",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/justlend-v1-usdt-tron",
+      "destination": "/pt/chains/tron",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/justlend-v1-usdt-tron",
+      "destination": "/es/chains/tron",
+      "permanent": true
+    },
+    {
       "source": "/pools/kamino-lend-dsol-solana",
       "destination": "/chains/solana",
       "permanent": true
@@ -1356,6 +1376,26 @@
       "permanent": true
     },
     {
+      "source": "/pools/the-vault-liquid-staking-vsol-solana",
+      "destination": "/chains/solana",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/the-vault-liquid-staking-vsol-solana",
+      "destination": "/ko/chains/solana",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/the-vault-liquid-staking-vsol-solana",
+      "destination": "/pt/chains/solana",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/the-vault-liquid-staking-vsol-solana",
+      "destination": "/es/chains/solana",
+      "permanent": true
+    },
+    {
       "source": "/pools/tydro-usdc-ink",
       "destination": "/chains/ink",
       "permanent": true
@@ -1373,26 +1413,6 @@
     {
       "source": "/es/pools/tydro-usdc-ink",
       "destination": "/es/chains/ink",
-      "permanent": true
-    },
-    {
-      "source": "/pools/uniswap-v3-weth-usdc-base",
-      "destination": "/chains/base",
-      "permanent": true
-    },
-    {
-      "source": "/ko/pools/uniswap-v3-weth-usdc-base",
-      "destination": "/ko/chains/base",
-      "permanent": true
-    },
-    {
-      "source": "/pt/pools/uniswap-v3-weth-usdc-base",
-      "destination": "/pt/chains/base",
-      "permanent": true
-    },
-    {
-      "source": "/es/pools/uniswap-v3-weth-usdc-base",
-      "destination": "/es/chains/base",
       "permanent": true
     },
     {
