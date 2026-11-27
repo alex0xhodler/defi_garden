@@ -916,6 +916,26 @@
       "permanent": true
     },
     {
+      "source": "/pools/morpho-blue-gtusdcp-ethereum",
+      "destination": "/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/morpho-blue-gtusdcp-ethereum",
+      "destination": "/ko/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/morpho-blue-gtusdcp-ethereum",
+      "destination": "/pt/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/morpho-blue-gtusdcp-ethereum",
+      "destination": "/es/chains/ethereum",
+      "permanent": true
+    },
+    {
       "source": "/pools/morpho-blue-kbtc-ethereum",
       "destination": "/chains/ethereum",
       "permanent": true
@@ -1373,26 +1393,6 @@
     {
       "source": "/es/pools/stakewise-v3-eth-ethereum",
       "destination": "/es/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/pools/the-vault-liquid-staking-vsol-solana",
-      "destination": "/chains/solana",
-      "permanent": true
-    },
-    {
-      "source": "/ko/pools/the-vault-liquid-staking-vsol-solana",
-      "destination": "/ko/chains/solana",
-      "permanent": true
-    },
-    {
-      "source": "/pt/pools/the-vault-liquid-staking-vsol-solana",
-      "destination": "/pt/chains/solana",
-      "permanent": true
-    },
-    {
-      "source": "/es/pools/the-vault-liquid-staking-vsol-solana",
-      "destination": "/es/chains/solana",
       "permanent": true
     },
     {
