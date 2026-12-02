@@ -474,12 +474,13 @@
 
 /* ═══ PREDICTIVE UNDERWRITING HERO ═══════════════════════════════════════ */
 .landing-hero-underwriting {
-  width: min(1180px, 100%);
+  /* Match the header's content box: 1200px outer width less its 20px gutters. */
+  width: min(1160px, 100%);
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
   align-items: center;
-  gap: clamp(24px, 3.5vw, 48px);
+  gap: clamp(32px, 5vw, 72px);
   padding: 0;
   box-sizing: border-box;
 }
@@ -511,7 +512,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  margin-top: 16px;
+  margin-top: 10px;
 }
 
 .landing-uw-cta-row .landing-garden-link {
@@ -563,7 +564,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--cert-green, #7cc9a0);
+  color: var(--ui-accent);
 }
 
 .landing-uw-score-pill {
@@ -575,9 +576,9 @@
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 2px;
-  background: rgba(124, 201, 160, 0.12);
-  border: 1px solid rgba(124, 201, 160, 0.35);
-  color: var(--cert-green, #7cc9a0);
+  background: var(--ui-accent-soft);
+  border: 1px solid var(--ui-accent-border);
+  color: var(--ui-accent);
 }
 
 .landing-uw-pool-tabs {
@@ -611,9 +612,10 @@
 }
 
 .landing-uw-pool-tab.is-active {
-  background: var(--cert-green, #7cc9a0);
-  color: #08140f;
-  font-weight: 700;
+  background: var(--ui-accent-soft);
+  border-color: var(--ui-accent-border);
+  color: var(--ui-accent);
+  font-weight: 600;
 }
 
 .landing-uw-yield-box {
@@ -638,7 +640,7 @@
   font-family: var(--cert-serif, var(--font-family-display));
   font-size: clamp(30px, 3.2vw, 40px);
   font-weight: 700;
-  color: var(--cert-green, #7cc9a0);
+  color: var(--ui-accent);
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
@@ -655,7 +657,7 @@
 }
 
 .landing-uw-downside-badge {
-  color: var(--cert-green, #7cc9a0);
+  color: var(--ui-accent);
   font-weight: 600;
   font-size: 0.72rem;
 }
@@ -756,7 +758,7 @@
 .landing-uw-terminal-jump {
   font-size: 0.76rem;
   font-weight: 600;
-  color: var(--cert-green, #7cc9a0);
+  color: var(--ui-accent);
   text-decoration: none;
 }
 .landing-uw-terminal-jump:hover { text-decoration: underline; }
@@ -892,34 +894,50 @@
   .lang-suggest-dismiss:active { transform: none; }
 }
 
-/* ── Hero search (routes to existing app URLs; see buildSearchHref) ─────── */
+/* ── Hero search: the single starting point ───────────────────────────────
+   Geometry is shared with the design system: a 56px hero shell and a 48px
+   hero submit. The 3px inset makes the button fill the field's inner height
+   without becoming top-pinned or leaving an asymmetric bottom gap. The input
+   well sits one step sunken (--ui-surface-sunken) so the reused .btn--secondary
+   Quiet submit (--ui-surface, 2px landing corners, accent text + border hover,
+   no lift transform) separates cleanly in both themes. */
 .landing-search-form {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   width: 100%;
-  max-width: 560px;
-  min-height: 52px;
-  margin: 8px 0 0;
-  background: var(--ui-surface);
+  max-width: 600px;
+  height: 56px;
+  min-height: 56px;
+  margin: 24px 0 0;
+  padding: 3px;
+  background: var(--ui-surface-sunken);
   border: 1px solid var(--ui-border-strong);
   border-radius: 2px;
   box-sizing: border-box;
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
 }
-.landing-search-form:focus-within { box-shadow: var(--ui-focus-ring); }
+.landing-search-form:focus-within {
+  border-color: var(--ui-accent);
+  box-shadow: var(--ui-focus-ring);
+}
 .landing-search-form .landing-icon {
   flex: 0 0 auto;
   align-self: center;
-  margin: 0 4px 0 14px;
+  margin: 0 4px 0 10px;
   color: var(--ui-text-muted);
 }
 .landing-search-input {
   flex: 1 1 auto;
+  align-self: stretch;
   min-width: 0;
+  height: auto;
   padding: 0 12px;
   background: transparent;
   border: 0;
   outline: none;
   color: var(--ui-text);
+  caret-color: var(--ui-accent);
   font-family: var(--font-family-base);
   font-size: 16px; /* >= 16px: iOS does not zoom on focus */
   text-overflow: ellipsis;
@@ -927,27 +945,20 @@
 .landing-search-input::placeholder { color: var(--ui-text-muted); opacity: 1; }
 .landing-search-submit {
   flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
+  align-self: center;
   gap: 8px;
   min-width: 44px;
-  padding: 0 16px;
-  background: var(--ui-surface-muted);
-  border: 0;
-  border-left: 1px solid var(--ui-border);
-  border-radius: 0 1px 1px 0;
-  color: var(--ui-text);
+  margin-left: 8px;
   font-family: var(--font-family-base);
-  font-size: 0.9rem;
-  font-weight: 600;
   cursor: pointer;
 }
-.landing-search-submit:hover { background: var(--ui-surface-sunken); }
-.landing-search-submit:active { transform: translateY(1px); }
-.landing-search-submit:focus-visible { outline: none; box-shadow: inset var(--ui-focus-ring); }
+.landing-search-submit:focus-visible {
+  outline: none;
+  box-shadow: var(--ui-focus-ring);
+}
 @media (max-width: 440px) {
   .landing-search-submit-label { display: none; }
-  .landing-search-submit { padding: 0 14px; }
+  .landing-hero-underwriting .landing-search-submit { padding: 0 14px; }
 }
 
 /* The one quiet secondary link under the primary CTA (buy-box law). */
@@ -1090,5 +1101,11 @@
 }
 
 @media (min-width: 769px) {
-  html[data-app-mode="landing"] .landing-underwriting-wrapper { padding-top: 56px; padding-bottom: 64px; }
+  html[data-app-mode="landing"] .landing-underwriting-wrapper {
+    /* The pinned header owns the first 56px; the hero owns the rest of the
+       viewport. min-height preserves native flow when content needs more room. */
+    min-height: calc(100vh - var(--landing-header-h, 56px));
+    min-height: calc(100svh - var(--landing-header-h, 56px));
+    padding: clamp(48px, 7vh, 80px) 48px;
+  }
 }
