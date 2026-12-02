@@ -13,11 +13,11 @@
 
   var e = R.createElement;
   var useEffect = R.useEffect;
+  var useMemo = R.useMemo;
+  var useRef = R.useRef;
   var useState = R.useState;
 
-  var TOKEN_HINTS = ['USDC', 'USDT', 'DAI', 'ETH', 'WETH', 'BTC', 'WBTC', 'SOL', 'LINK', 'UNI', 'AAVE', 'CRV'];
-  var CHAIN_HINTS = ['Arbitrum', 'Base', 'Ethereum', 'Polygon', 'Optimism', 'Solana', 'Avalanche', 'BNB Chain', 'Plasma', 'Celo', 'Gnosis'];
-  var PROTOCOL_HINTS = ['Morpho', 'Pendle', 'Aave', 'Compound', 'Curve', 'Uniswap', 'Aerodrome', 'Lido', 'Euler', 'Venus', 'Yearn', 'Raydium', 'Kamino'];
+  var SNAPSHOT_MAX_AGE_MS = 48 * 60 * 60 * 1000;
 
   // Hero underwriting card. Pool list, DeFi Score and 14d forecast come from the
   // CI-baked data/landing-pools.json (generate-landing-pools.js); APY/TVL are
@@ -197,66 +197,35 @@
     );
   }
 
-  function buildSearchHref(query) {
-    var clean = String(query || '').trim();
-    if (!clean) return null;
+  function fetchFullPoolIndex() {
+    var trySnapshot = function () {
+      return fetch('/data/pools-snapshot-meta.json')
+        .then(function (res) { if (!res.ok) throw new Error('meta ' + res.status); return res.json(); })
+        .then(function (meta) {
+          if (!meta || meta.schemaVersion !== 1) throw new Error('meta schema');
+          var age = Date.now() - new Date(meta.generatedAt).getTime();
+          if (!(age >= 0) || age > SNAPSHOT_MAX_AGE_MS) throw new Error('meta stale');
+          return fetch('/data/pools-snapshot.json');
+        })
+        .then(function (res) { if (!res.ok) throw new Error('snap ' + res.status); return res.json(); })
+        .then(function (snap) {
+          if (!snap || snap.schemaVersion !== 1 || !Array.isArray(snap.pools) || snap.pools.length === 0) {
+            throw new Error('snap shape');
+          }
+          return snap.pools;
+        });
+    };
 
-    var lower = clean.toLowerCase();
-    var params = new URLSearchParams();
-    var token = null;
-    var chain = null;
-    var protocol = null;
-    var poolType = null;
+    var tryLive = function () {
+      return fetch(window.LLAMA_ENDPOINTS.pools())
+        .then(function (res) { if (!res.ok) throw new Error('pools ' + res.status); return res.json(); })
+        .then(function (body) {
+          var arr = body && (body.data || body);
+          return Array.isArray(arr) ? arr : [];
+        });
+    };
 
-    TOKEN_HINTS.some(function (candidate) {
-      if (new RegExp('(^|\\s)' + candidate.toLowerCase().replace(/[.*+?^${}()|[\\]\\]/g, '\\$&') + '(?=\\s|$)', 'i').test(lower)) {
-        token = candidate;
-        return true;
-      }
-      return false;
-    });
-
-    CHAIN_HINTS.some(function (candidate) {
-      if (lower.indexOf(candidate.toLowerCase()) !== -1) {
-        chain = candidate;
-        return true;
-      }
-      return false;
-    });
-
-    PROTOCOL_HINTS.some(function (candidate) {
-      if (lower.indexOf(candidate.toLowerCase()) !== -1) {
-        protocol = candidate;
-        return true;
-      }
-      return false;
-    });
-
-    if (!protocol) {
-      if (/\bstaking\b|\bstake\b/i.test(lower)) {
-        poolType = 'Staking';
-      } else if (/\blending\b|\blend\b/i.test(lower)) {
-        poolType = 'Lending';
-      }
-    }
-
-    if (!token && !protocol && /^[a-z0-9][a-z0-9._-]*$/i.test(clean)) token = clean.toUpperCase();
-    if (!token && !chain && !protocol) {
-      var exactChain = CHAIN_HINTS.find(function (candidate) { return candidate.toLowerCase() === lower; });
-      if (exactChain) chain = exactChain;
-    }
-
-    if (chain) params.set('chain', chain);
-    else if (protocol || poolType) params.set('chain', 'All');
-    if (token) params.set('token', token);
-    if (protocol) params.set('protocols', protocol);
-    if (poolType) params.set('poolTypes', poolType);
-    if (params.toString()) return '/?' + params.toString();
-
-    // Keep the user inside the authoritative analytics search app for less
-    // structured phrases; it will present its own input and filters.
-    params.set('app', '1');
-    return '/?' + params.toString();
+    return trySnapshot().catch(tryLive);
   }
 
   function Landing() {
@@ -266,6 +235,21 @@
     var queryState = useState('');
     var query = queryState[0];
     var setQuery = queryState[1];
+    var showTypeaheadState = useState(false);
+    var showTypeahead = showTypeaheadState[0];
+    var setShowTypeahead = showTypeaheadState[1];
+    var highlightedIndexState = useState(-1);
+    var highlightedIndex = highlightedIndexState[0];
+    var setHighlightedIndex = highlightedIndexState[1];
+    var poolDatasetState = useState(null);
+    var poolDataset = poolDatasetState[0];
+    var setPoolDataset = poolDatasetState[1];
+    var poolLoadStatusState = useState('idle');
+    var poolLoadStatus = poolLoadStatusState[0];
+    var setPoolLoadStatus = poolLoadStatusState[1];
+    var poolLoadPromiseRef = useRef(null);
+    var blurTimerRef = useRef(null);
+    var mountedRef = useRef(true);
     var themeState = useState(initialTheme());
     var dark = themeState[0];
     var setDark = themeState[1];
@@ -308,6 +292,52 @@
     // footers, so all three surfaces render byte-identical text. Same
     // subtree-with-EN-fallback shape as plannerCopy above.
     var rootCopy = translations[language] || translations.en || {};
+    var searchUiCopy = rootCopy.searchUi || (translations.en && translations.en.searchUi);
+    var SNL = window.SearchNL;
+
+    useEffect(function () {
+      mountedRef.current = true;
+      return function () {
+        mountedRef.current = false;
+        if (blurTimerRef.current) clearTimeout(blurTimerRef.current);
+      };
+    }, []);
+
+    function ensurePoolIndexLoaded() {
+      if (poolDataset || poolLoadPromiseRef.current || !SNL) return;
+      setPoolLoadStatus('loading');
+      poolLoadPromiseRef.current = fetchFullPoolIndex()
+        .then(function (pools) {
+          if (!mountedRef.current) return;
+          var idx = SNL.buildSearchIndex(pools);
+          setPoolDataset({ pools: pools, index: idx });
+          setPoolLoadStatus('ready');
+        })
+        .catch(function () {
+          if (!mountedRef.current) return;
+          setPoolLoadStatus('error');
+        });
+    }
+
+    var seedIndex = useMemo(function () {
+      return SNL ? SNL.getDefaultSeedIndex(uwPools) : null;
+    }, [uwPools]);
+
+    var activeIndex = poolDataset ? poolDataset.index : seedIndex;
+    var activePools = poolDataset ? poolDataset.pools : [];
+    var hasPoolData = !!(poolDataset && Array.isArray(poolDataset.pools) && poolDataset.pools.length > 0);
+
+    var typeaheadModel = useMemo(function () {
+      if (!SNL || !showTypeahead || !String(query || '').trim()) {
+        return { isOpen: false, items: [] };
+      }
+      return SNL.buildTypeaheadModel(query, activePools, activeIndex, {
+        lang: language,
+        hasPoolData: hasPoolData
+      });
+    }, [query, showTypeahead, activePools, activeIndex, language, hasPoolData]);
+
+    var typeaheadOpen = !!(showTypeahead && typeaheadModel && typeaheadModel.isOpen && typeaheadModel.items && typeaheadModel.items.length > 0);
     var goalLabelKey = savedPlan ? GOAL_LABEL_KEYS[savedPlan.goal] : null;
     var goalLabel = goalLabelKey ? plannerCopy[goalLabelKey] : null;
     var showReturnCard = !!goalLabel;
@@ -424,12 +454,90 @@
       window.history.replaceState({}, '', url.pathname + (url.search ? url.search : '') + url.hash);
     }
 
+    function selectTypeaheadItem(item) {
+      if (!item || !item.href) return;
+      setShowTypeahead(false);
+      setHighlightedIndex(-1);
+      trackLanding('search', {
+        destination: item.kind === 'pool' ? 'pool' : 'filtered',
+        kind: item.kind || 'unknown'
+      });
+      window.location.assign(item.href);
+    }
+
     function submitSearch(event) {
       event.preventDefault();
-      var href = buildSearchHref(query);
-      if (!href) return;
-      trackLanding('search', { destination: href === '/?app=1' ? 'app' : 'filtered' });
-      window.location.assign(href);
+      if (typeaheadOpen && highlightedIndex >= 0 && typeaheadModel.items[highlightedIndex]) {
+        selectTypeaheadItem(typeaheadModel.items[highlightedIndex]);
+        return;
+      }
+      if (!SNL) return;
+      var target = SNL.resolveLandingSubmitHref(query, activePools, activeIndex, language);
+      if (!target || !target.href) return;
+      setShowTypeahead(false);
+      trackLanding('search', { destination: target.destination || 'filtered' });
+      window.location.assign(target.href);
+    }
+
+    function handleSearchChange(event) {
+      var val = event.target.value;
+      setQuery(val);
+      setHighlightedIndex(-1);
+      if (String(val || '').trim().length > 0) {
+        ensurePoolIndexLoaded();
+        setShowTypeahead(true);
+      } else {
+        setShowTypeahead(false);
+      }
+    }
+
+    function handleSearchFocus() {
+      if (blurTimerRef.current) {
+        clearTimeout(blurTimerRef.current);
+        blurTimerRef.current = null;
+      }
+      ensurePoolIndexLoaded();
+      if (String(query || '').trim().length > 0) {
+        setShowTypeahead(true);
+      }
+    }
+
+    function handleSearchBlur() {
+      blurTimerRef.current = setTimeout(function () {
+        setShowTypeahead(false);
+        setHighlightedIndex(-1);
+      }, 150);
+    }
+
+    function handleSearchKeyDown(event) {
+      if (!typeaheadOpen) {
+        if (event.key === 'ArrowDown' && String(query || '').trim().length > 0) {
+          event.preventDefault();
+          ensurePoolIndexLoaded();
+          setShowTypeahead(true);
+          setHighlightedIndex(0);
+          return;
+        }
+        if (event.key === 'Escape' && query) {
+          setShowTypeahead(false);
+        }
+        return;
+      }
+      var len = typeaheadModel.items.length;
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setHighlightedIndex(function (prev) { return prev < len - 1 ? prev + 1 : 0; });
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        setHighlightedIndex(function (prev) { return prev > 0 ? prev - 1 : -1; });
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        setShowTypeahead(false);
+        setHighlightedIndex(-1);
+      } else if (event.key === 'Enter' && highlightedIndex >= 0 && typeaheadModel.items[highlightedIndex]) {
+        event.preventDefault();
+        selectTypeaheadItem(typeaheadModel.items[highlightedIndex]);
+      }
     }
 
     function closeMenu() { setMenuOpen(false); }
@@ -493,18 +601,39 @@
                 e('span', { className: 'landing-title-accent' }, copy.uwTitleAccent)
               ),
               e('p', { className: 'landing-spotlight-subhead' }, copy.uwSubhead),
-              e('form', { className: 'landing-search-form', role: 'search', onSubmit: submitSearch },
-                e('label', { className: 'sr-only', htmlFor: 'landing-search' }, copy.searchLabel),
-                e(SearchIcon),
-                e('input', {
-                  id: 'landing-search', 'data-testid': 'landing-search', className: 'landing-search-input',
-                  type: 'search', value: query, placeholder: copy.searchPlaceholder, autoComplete: 'off',
-                  onChange: function (event) { setQuery(event.target.value); }
-                }),
-                e('button', { type: 'submit', className: 'landing-search-submit btn btn--secondary' },
-                  e('span', { className: 'landing-search-submit-label' }, copy.searchSubmit),
-                  e(ArrowIcon)
-                )
+              e('div', { className: 'landing-search-anchor' },
+                e('form', { className: 'landing-search-form', role: 'search', onSubmit: submitSearch },
+                  e('label', { className: 'sr-only', htmlFor: 'landing-search' }, copy.searchLabel),
+                  e(SearchIcon),
+                  e('input', {
+                    id: 'landing-search', 'data-testid': 'landing-search', className: 'landing-search-input',
+                    type: 'search', value: query, placeholder: copy.searchPlaceholder, autoComplete: 'off',
+                    role: 'combobox',
+                    'aria-autocomplete': 'list',
+                    'aria-expanded': typeaheadOpen ? 'true' : 'false',
+                    'aria-controls': typeaheadOpen ? 'landing-search-listbox' : undefined,
+                    'aria-activedescendant': (typeaheadOpen && highlightedIndex >= 0) ? ('landing-search-listbox-opt-' + highlightedIndex) : undefined,
+                    onChange: handleSearchChange,
+                    onClick: handleSearchFocus,
+                    onFocus: handleSearchFocus,
+                    onBlur: handleSearchBlur,
+                    onKeyDown: handleSearchKeyDown
+                  }),
+                  e('button', { type: 'submit', className: 'landing-search-submit btn btn--secondary' },
+                    e('span', { className: 'landing-search-submit-label' }, copy.searchSubmit),
+                    e(ArrowIcon)
+                  )
+                ),
+                (SNL && typeaheadOpen)
+                  ? SNL.renderTypeahead(e, typeaheadModel, {
+                      id: 'landing-search-listbox',
+                      highlightedIndex: highlightedIndex,
+                      onHighlight: setHighlightedIndex,
+                      onSelect: selectTypeaheadItem,
+                      copy: searchUiCopy,
+                      isLoadingPools: poolLoadStatus === 'loading'
+                    })
+                  : null
               ),
               // Search is the hero's starting point; its submit reuses the
               // shared Quiet secondary button. Methodology stays as the quiet

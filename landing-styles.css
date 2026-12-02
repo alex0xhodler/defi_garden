@@ -487,6 +487,8 @@
 
 .landing-uw-copy {
   min-width: 0;
+  position: relative;
+  z-index: 5;
 }
 
 .landing-uw-status {
@@ -901,6 +903,13 @@
    well sits one step sunken (--ui-surface-sunken) so the reused .btn--secondary
    Quiet submit (--ui-surface, 2px landing corners, accent text + border hover,
    no lift transform) separates cleanly in both themes. */
+.landing-search-anchor {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  margin: 24px 0 0;
+  z-index: 30;
+}
 .landing-search-form {
   display: flex;
   align-items: center;
@@ -908,7 +917,7 @@
   max-width: 600px;
   height: 56px;
   min-height: 56px;
-  margin: 24px 0 0;
+  margin: 0;
   padding: 3px;
   background: var(--ui-surface-sunken);
   border: 1px solid var(--ui-border-strong);
@@ -916,6 +925,25 @@
   box-sizing: border-box;
   transition: border-color var(--duration-fast) var(--ease-standard),
     box-shadow var(--duration-fast) var(--ease-standard);
+}
+.landing-app .search-typeahead {
+  border-radius: 2px;
+}
+.landing-app .search-typeahead .st-row--intent {
+  padding: 7px 14px;
+}
+.landing-app .search-typeahead .st-row-main {
+  gap: 4px;
+}
+.landing-app .search-typeahead .st-section-label {
+  padding: 5px 14px 2px;
+}
+.landing-app .search-typeahead .st-row--facet,
+.landing-app .search-typeahead .st-row--pool {
+  padding: 5px 14px;
+}
+.landing-app .search-typeahead .st-footer {
+  padding: 4px 14px;
 }
 .landing-search-form:focus-within {
   border-color: var(--ui-accent);

@@ -22,7 +22,7 @@ const IGNORABLE_ERROR_PATTERN = /mp\.defi\.garden|cdn\.mxpnl\.com|mixpanel|icons
 const CHROMIUM_EXECUTABLE = fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined;
 
 const FIXTURE_POOLS = [
-  { pool: 'usdc-base-aave', project: 'aave-v3', symbol: 'USDC', chain: 'Base', tvlUsd: 45_000_000, apyBase: 4.2, apyReward: 0 },
+  { pool: 'usdc-base-aave', project: 'aave-v3', symbol: 'USDC', chain: 'Base', tvlUsd: 45_000_000, apyBase: 4.2, apyReward: 0, defiScore: { score: 84.2, rating: 'AA' } },
   { pool: 'usdc-eth-morpho', project: 'morpho-blue', symbol: 'USDC', chain: 'Ethereum', tvlUsd: 55_000_000, apyBase: 5.9, apyReward: 0 },
   { pool: 'usde-eth-pendle', project: 'pendle', symbol: 'USDe', chain: 'Ethereum', tvlUsd: 65_000_000, apyBase: 8.5, apyReward: 0 },
   { pool: 'usdc-sol-kamino', project: 'kamino-lend', symbol: 'USDC', chain: 'Solana', tvlUsd: 80_000_000, apyBase: 7.5, apyReward: 0 }
@@ -278,11 +278,92 @@ async function main() {
     passed++;
     console.log('  ✓ method strip (names only), coverage and agents sections render; no track record');
 
-    // Search routes to the existing analytics-app URLs.
-    await page.fill('[data-testid="landing-search"]', 'USDC');
-    await Promise.all([page.waitForURL(/\?token=USDC/), page.press('[data-testid="landing-search"]', 'Enter')]);
+    // Live NL typeahead on /: typing exposes parsed intent, stats, and pools,
+    // and Enter/click navigates directly to results (no intermediate /?app=1).
+    const landingSearchInput = page.locator('[data-testid="landing-search"]');
+    await landingSearchInput.fill('usdc on base');
+    const listbox = page.locator('[data-testid="search-typeahead"]');
+    await listbox.waitFor({ state: 'visible', timeout: 10000 });
+    await page.waitForFunction(() => /1 pool/.test((document.querySelector('[data-testid="search-typeahead-intent"]') || {}).textContent || ''), null, { timeout: 10000 });
+    assert.strictEqual(await landingSearchInput.getAttribute('aria-expanded'), 'true');
+    assert.strictEqual(await landingSearchInput.getAttribute('aria-controls'), 'landing-search-listbox');
+    const intentText = await page.locator('[data-testid="search-typeahead-intent"]').innerText();
+    assert.ok(intentText.includes('USDC') && intentText.includes('Base') && /4\.20%\s*APY/.test(intentText) && intentText.includes('$45M'), 'typeahead intent shows live stats: ' + intentText);
+    const poolRowText = await page.locator('[data-testid="search-typeahead-pool"]').first().innerText();
+    assert.ok(poolRowText.includes('USDC') && poolRowText.includes('84.2') && poolRowText.includes('Aave') && poolRowText.includes('4.20%'), 'typeahead pool row shows score + stats: ' + poolRowText);
+    const boxGeom = await page.evaluate(() => ({
+      form: document.querySelector('.landing-search-form').getBoundingClientRect(),
+      box: document.querySelector('[data-testid="search-typeahead"]').getBoundingClientRect()
+    }));
+    assert.ok(Math.abs(boxGeom.box.width - boxGeom.form.width) <= 2, 'typeahead matches search form width');
+    assert.ok(boxGeom.box.top >= boxGeom.form.bottom - 1, 'typeahead anchors beneath search form');
+
+    // Keyboard navigation: ArrowDown highlights option, Escape closes, focus reopens.
+    await landingSearchInput.press('ArrowDown');
+    assert.strictEqual(await landingSearchInput.getAttribute('aria-activedescendant'), 'landing-search-listbox-opt-0');
+    await landingSearchInput.press('Escape');
+    await listbox.waitFor({ state: 'hidden', timeout: 5000 });
+    assert.strictEqual(await landingSearchInput.getAttribute('aria-expanded'), 'false');
+
+    // Direct submit for NL query goes straight to ?token=USDC&chain=Base (no /?app=1 hop).
+    await landingSearchInput.click();
+    await listbox.waitFor({ state: 'visible', timeout: 5000 });
+    await Promise.all([
+      page.waitForURL((u) => u.searchParams.get('token') === 'USDC' && u.searchParams.get('chain') === 'Base' && !u.searchParams.has('app')),
+      landingSearchInput.press('Enter')
+    ]);
+    await page.waitForSelector('.pool-card', { timeout: 15000 });
     passed++;
-    console.log('  ✓ hero search routes "USDC" to /?token=USDC');
+    console.log('  ✓ hero typeahead exposes NL chips + live pool stats and routes directly to filtered results');
+
+    // Natural-language protocol + category query ("kamino lenders") routes directly to results.
+    await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'load', timeout: 20000 });
+    await page.waitForSelector('#landing-root .landing-hero-underwriting', { timeout: 10000 });
+    await page.locator('[data-testid="landing-search"]').fill('kamino lenders');
+    await page.locator('[data-testid="search-typeahead-intent"]').waitFor({ state: 'visible', timeout: 10000 });
+    await page.waitForFunction(() => /7\.50%\s*APY/.test((document.querySelector('[data-testid="search-typeahead-intent"]') || {}).textContent || ''), null, { timeout: 10000 });
+    const kaminoIntent = await page.locator('[data-testid="search-typeahead-intent"]').innerText();
+    assert.ok(kaminoIntent.includes('Kamino lend') && kaminoIntent.includes('Lending'), 'kamino intent chips: ' + kaminoIntent);
+    await Promise.all([
+      page.waitForURL((u) => u.searchParams.get('poolTypes') === 'Lending' && /kamino/i.test(u.searchParams.get('protocols') || '')),
+      page.locator('[data-testid="landing-search"]').press('Enter')
+    ]);
+    await page.waitForSelector('.pool-card', { timeout: 15000 });
+    const kaminoCardText = await page.locator('.pool-card').first().innerText();
+    assert.ok(/kamino/i.test(kaminoCardText), 'kamino card rendered directly: ' + kaminoCardText);
+    passed++;
+    console.log('  ✓ "kamino lenders" typeahead and submit route directly to filtered Lending results');
+
+    // Clicking a matching pool row jumps directly to /?pool=<id>.
+    await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'load', timeout: 20000 });
+    await page.waitForSelector('#landing-root .landing-hero-underwriting', { timeout: 10000 });
+    await page.locator('[data-testid="landing-search"]').fill('usdc on base');
+    await page.locator('[data-testid="search-typeahead-pool"]').first().waitFor({ state: 'visible', timeout: 10000 });
+    await Promise.all([
+      page.waitForURL(/\?pool=usdc-base-aave/),
+      page.locator('[data-testid="search-typeahead-pool"]').first().click()
+    ]);
+    await page.waitForSelector('.pool-detail-view', { timeout: 15000 });
+    passed++;
+    console.log('  ✓ clicking a typeahead pool row navigates directly to /?pool=<id>');
+
+    // Mobile 360px with open typeahead stays inside viewport with zero overflow.
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'load', timeout: 20000 });
+    await page.waitForSelector('#landing-root .landing-hero-underwriting', { timeout: 10000 });
+    await page.locator('[data-testid="landing-search"]').fill('usdc');
+    await page.locator('[data-testid="search-typeahead"]').waitFor({ state: 'visible', timeout: 10000 });
+    const mobileBox = await page.evaluate(() => ({
+      sw: document.documentElement.scrollWidth,
+      cw: document.documentElement.clientWidth,
+      box: document.querySelector('[data-testid="search-typeahead"]').getBoundingClientRect()
+    }));
+    assert.ok(mobileBox.sw <= mobileBox.cw, '360px mobile open typeahead has no horizontal overflow: ' + mobileBox.sw);
+    assert.ok(mobileBox.box.left >= 0 && mobileBox.box.right <= 360, '360px typeahead stays within viewport');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    passed++;
+    console.log('  ✓ 360px mobile hero typeahead fits inside viewport with zero overflow');
+
     await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'load', timeout: 20000 });
     await page.waitForSelector('#landing-root .landing-hero-underwriting', { timeout: 10000 });
 
@@ -356,10 +437,17 @@ async function main() {
     passed++;
     console.log('  ✓ planner share URLs still render the garden planner');
 
+    // Shared NL typeahead on /?app=1 renders the exact same SearchNL richness.
     await page.goto(`http://localhost:${PORT}/?app=1`, { waitUntil: 'load', timeout: 20000 });
     await page.waitForSelector('#root .search-input', { timeout: 15000 });
+    await page.locator('#root .search-input').fill('usdc on base');
+    await page.locator('#root [data-testid="search-typeahead-intent"]').waitFor({ state: 'visible', timeout: 10000 });
+    const appIntent = await page.locator('#root [data-testid="search-typeahead-intent"]').innerText();
+    assert.ok(appIntent.includes('USDC') && appIntent.includes('Base'), '/?app=1 typeahead matches landing NL: ' + appIntent);
+    await page.locator('#root [data-testid="search-typeahead-intent"]').click();
+    await page.waitForSelector('.pool-card', { timeout: 15000 });
     passed++;
-    console.log('  ✓ ?app=1 still renders the analytics search app');
+    console.log('  ✓ ?app=1 search bar reuses the shared live NL typeahead');
 
     // Test top navigation links on landing (no "How it works", correct links)
     await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'load', timeout: 20000 });

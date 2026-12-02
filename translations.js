@@ -353,6 +353,24 @@ projectionHeading: "The long game",
       seoLinkSolana: "Solana yields",
       seoLinkEthereum: "Ethereum yields"
     },
+    searchUi: {
+      parsedLabel: "Natural language match",
+      filtersLabel: "Matching filters",
+      poolsLabel: "Matching pools",
+      tokenKind: "Token",
+      chainKind: "Chain",
+      protocolKind: "Protocol",
+      categoryKind: "Category",
+      viewResults: "View results →",
+      browseAll: "Browse all scored yields",
+      allChains: "All chains",
+      loadingPools: "Loading live pool stats…",
+      poolCount: (n) => `${n} pool${String(n) === '1' ? '' : 's'}`,
+      upToApy: (apy) => `up to ${apy} APY`,
+      tvlLabel: (tvl) => `${tvl} TVL`,
+      scoreLabel: "Score",
+      hintKeys: "↑↓ navigate · Enter search · Esc close"
+    },
 
 
     // Tokenized-equities terminal (/stocks — stocks.js). Plain strings, or
@@ -1770,6 +1788,24 @@ projectionHeading: "The long game",
       seoLinkSolana: "Solana 수익률",
       seoLinkEthereum: "Ethereum 수익률"
     },
+    searchUi: {
+      parsedLabel: "자연어 해석 결과",
+      filtersLabel: "일치하는 필터",
+      poolsLabel: "일치하는 풀",
+      tokenKind: "토큰",
+      chainKind: "체인",
+      protocolKind: "프로토콜",
+      categoryKind: "유형",
+      viewResults: "결과 보기 →",
+      browseAll: "전체 점수화 수익률 보기",
+      allChains: "모든 체인",
+      loadingPools: "실시간 풀 통계 불러오는 중…",
+      poolCount: (n) => `${n}개 풀`,
+      upToApy: (apy) => `최대 ${apy} APY`,
+      tvlLabel: (tvl) => `TVL ${tvl}`,
+      scoreLabel: "점수",
+      hintKeys: "↑↓ 이동 · Enter 검색 · Esc 닫기"
+    },
 
 
     // 토큰화 주식 터미널 (/stocks — stocks.js). 숫자는 stocks.js가 en-US로 포맷한 문자열로 전달됩니다.
@@ -3121,6 +3157,24 @@ Nota de qualidade do rendimento em quatro pilares: estabilidade do rendimento, s
       seoLinkSolana: "Rendimentos na Solana",
       seoLinkEthereum: "Rendimentos na Ethereum"
     },
+    searchUi: {
+      parsedLabel: "Correspondência em linguagem natural",
+      filtersLabel: "Filtros correspondentes",
+      poolsLabel: "Pools correspondentes",
+      tokenKind: "Token",
+      chainKind: "Rede",
+      protocolKind: "Protocolo",
+      categoryKind: "Categoria",
+      viewResults: "Ver resultados →",
+      browseAll: "Ver todos os rendimentos com score",
+      allChains: "Todas as redes",
+      loadingPools: "Carregando estatísticas ao vivo…",
+      poolCount: (n) => `${n} pool${String(n) === '1' ? '' : 's'}`,
+      upToApy: (apy) => `até ${apy} APY`,
+      tvlLabel: (tvl) => `${tvl} TVL`,
+      scoreLabel: "Score",
+      hintKeys: "↑↓ navegar · Enter buscar · Esc fechar"
+    },
 
     // Terminal de ações tokenizadas (/stocks — stocks.js).
     stocks: {
@@ -4462,6 +4516,24 @@ Calificación de la calidad del rendimiento en cuatro pilares: estabilidad del r
       seoLinkArbitrum: "Rendimientos en Arbitrum",
       seoLinkSolana: "Rendimientos en Solana",
       seoLinkEthereum: "Rendimientos en Ethereum"
+    },
+    searchUi: {
+      parsedLabel: "Coincidencia en lenguaje natural",
+      filtersLabel: "Filtros coincidentes",
+      poolsLabel: "Pools coincidentes",
+      tokenKind: "Token",
+      chainKind: "Red",
+      protocolKind: "Protocolo",
+      categoryKind: "Categoría",
+      viewResults: "Ver resultados →",
+      browseAll: "Explorar todos los rendimientos con score",
+      allChains: "Todas las redes",
+      loadingPools: "Cargando estadísticas en vivo…",
+      poolCount: (n) => `${n} pool${String(n) === '1' ? '' : 's'}`,
+      upToApy: (apy) => `hasta ${apy} APY`,
+      tvlLabel: (tvl) => `${tvl} TVL`,
+      scoreLabel: "Score",
+      hintKeys: "↑↓ navegar · Enter buscar · Esc cerrar"
     },
 
     // Terminal de acciones tokenizadas (/stocks — stocks.js).
