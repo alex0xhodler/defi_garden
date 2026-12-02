@@ -7227,7 +7227,6 @@ body,
 .calculate-yield-btn-new,
 .gp-plan-capital-ok,
 .landing-garden-link,
-.landing-search-submit,
 .start-earning-btn {
   display: inline-flex;
   align-items: center;
@@ -7242,9 +7241,10 @@ body,
   box-sizing: border-box;
 }
 
-/* Hero primary CTAs — the one prominent action on the surface. */
+/* Hero action geometry — 48px controls; each component owns its quiet/primary skin. */
 .gp-primary-cta,
-.gp-waitlist-submit {
+.gp-waitlist-submit,
+.landing-hero-underwriting .landing-search-submit {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -7266,6 +7266,7 @@ body,
 .back-button,
 .gp-restart,
 .gp-my-garden-btn,
+.landing-search-submit,
 .view-toggle-btn.sort-toggle-btn {
   display: inline-flex;
   align-items: center;
@@ -7429,7 +7430,6 @@ body,
    outranks the earlier per-surface definitions at equal specificity. */
 .btn--primary,
 .landing-garden-link,
-.landing-search-submit,
 .app-search-button,
 .gp-primary-cta {
   position: relative;
@@ -7443,7 +7443,6 @@ body,
 }
 .btn--primary::after,
 .landing-garden-link::after,
-.landing-search-submit::after,
 .app-search-button::after,
 .gp-primary-cta::after {
   content: '';
@@ -7456,7 +7455,6 @@ body,
 }
 .btn--primary:hover:not(:disabled),
 .landing-garden-link:hover,
-.landing-search-submit:hover,
 .app-search-button:hover,
 .gp-primary-cta:hover {
   background: var(--ui-accent-hover);
@@ -7465,7 +7463,6 @@ body,
 }
 .btn--primary:active:not(:disabled),
 .landing-garden-link:active,
-.landing-search-submit:active,
 .app-search-button:active,
 .gp-primary-cta:active {
   background: var(--ui-accent-active);
@@ -7480,10 +7477,11 @@ body,
   font-weight: 600;
   transition: color 0.2s ease, border-color 0.2s ease;
 }
-.btn--secondary:hover {
+.btn--secondary:hover:not(:disabled) {
   color: var(--ui-accent);
   border-color: var(--ui-accent);
   background: var(--ui-surface);
+  transform: none;
 }
 .btn--secondary:active {
   transform: translateY(1px);
@@ -7551,7 +7549,7 @@ a.hub-cta:active {
 }
 @media (prefers-reduced-motion: reduce) {
   a.tp-cta, a.cp-cta, a.hub-cta, .related-links a[href], .hub-links a[href] { transition: none; }
-  .btn--primary:active, .landing-garden-link:active, .landing-search-submit:active,
+  .btn--primary:active, .landing-garden-link:active,
   .app-search-button:active, .gp-primary-cta:active, .btn--secondary:active,
   a.tp-cta:active, a.cp-cta:active, a.hub-cta:active,
   .related-links a[href]:active, .hub-links a[href]:active { transform: none; }

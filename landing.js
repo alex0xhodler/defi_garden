@@ -501,24 +501,21 @@
                   type: 'search', value: query, placeholder: copy.searchPlaceholder, autoComplete: 'off',
                   onChange: function (event) { setQuery(event.target.value); }
                 }),
-                e('button', { type: 'submit', className: 'landing-search-submit' },
+                e('button', { type: 'submit', className: 'landing-search-submit btn btn--secondary' },
                   e('span', { className: 'landing-search-submit-label' }, copy.searchSubmit),
                   e(ArrowIcon)
                 )
               ),
+              // Search is the hero's starting point; its submit reuses the
+              // shared Quiet secondary button. Methodology stays as the quiet
+              // text link; the separate Explore CTA duplicated the destination.
               e('div', { className: 'landing-uw-cta-row' },
                 e('a', {
-                  className: 'landing-garden-link',
+                  className: 'landing-quiet-link',
                   href: methodologyHref,
                   'data-testid': 'landing-methodology-cta',
                   onClick: function () { trackLanding('methodology', { placement: 'hero' }); }
-                }, copy.ctaMethodology),
-                e('a', {
-                  className: 'landing-quiet-link',
-                  href: '/?app=1',
-                  'data-testid': 'landing-underwriting-cta',
-                  onClick: function () { trackLanding('explore_scored_yields', { placement: 'hero' }); }
-                }, copy.ctaExplore + ' →')
+                }, copy.ctaMethodology + ' →')
               )
             ),
             activeUwPool

@@ -173,10 +173,88 @@ async function main() {
     passed++;
     console.log('  ✓ landing sections flow in order: hero, method, coverage, agents, seo');
 
-    // Hero buy box: one primary (methodology) + one quiet secondary; search is the existing app route.
+    // Desktop hero: owns the full viewport below the pinned header, both columns
+    // are optically centered, and the primary submit is geometrically inset.
+    for (const [width, height] of [[1280, 800], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(100);
+      const d = await page.evaluate(() => {
+        const rect = (sel) => {
+          const r = document.querySelector(sel).getBoundingClientRect();
+          return { x: r.x, y: r.y, right: r.right, bottom: r.bottom, width: r.width, height: r.height, center: r.y + r.height / 2 };
+        };
+        return {
+          header: rect('.landing-header'), wrapper: rect('#underwriting-section'),
+          hero: rect('.landing-hero-underwriting'), copy: rect('.landing-uw-copy'),
+          card: rect('.landing-uw-terminal-card'), form: rect('.landing-search-form'),
+          submit: rect('.landing-search-submit'), method: rect('#landing-method'),
+          brand: rect('.landing-brand')
+        };
+      });
+      assert.ok(Math.abs(d.wrapper.height - (height - d.header.height)) <= 1, `${width}x${height}: hero owns viewport below header`);
+      assert.ok(Math.abs(d.method.y - height) <= 1, `${width}x${height}: next section starts at the fold`);
+      assert.ok(Math.abs(d.copy.center - d.card.center) <= 1, `${width}x${height}: copy and card share an optical center`);
+      assert.ok(Math.abs(d.hero.x - d.brand.x) <= 1, `${width}x${height}: hero aligns with the header content`);
+      assert.strictEqual(Math.round(d.form.height), 56, `${width}x${height}: 56px hero search shell`);
+      assert.strictEqual(Math.round(d.submit.height), 48, `${width}x${height}: 48px hero submit`);
+      assert.ok(Math.abs(d.submit.center - d.form.center) <= 0.5, `${width}x${height}: submit vertically centered`);
+      assert.ok(Math.abs((d.submit.y - d.form.y) - (d.form.bottom - d.submit.bottom)) <= 0.5, `${width}x${height}: symmetric vertical insets`);
+      assert.ok(Math.abs(d.form.right - d.submit.right - 4) <= 0.5, `${width}x${height}: 4px outer right inset`);
+    }
+
+    // Reuse the shared Quiet secondary component: no primary certificate skin,
+    // no inner keyline pseudo-element, and no one-off rounded button treatment.
+    const tokenColors = await page.evaluate(() => {
+      const resolve = (name) => {
+        const probe = document.createElement('span');
+        probe.style.color = `var(${name})`;
+        document.body.appendChild(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      };
+      return {
+        accent: resolve('--ui-accent'), soft: resolve('--ui-accent-soft'),
+        surface: resolve('--ui-surface'), text: resolve('--ui-text'),
+        borderStrong: resolve('--ui-border-strong')
+      };
+    });
+    const submit = page.locator('.landing-search-submit');
+    assert.ok(await submit.evaluate((el) => el.classList.contains('btn') && el.classList.contains('btn--secondary')), 'Search reuses btn btn--secondary');
+    const readButton = () => submit.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        background: s.backgroundColor, color: s.color, borderColor: s.borderColor,
+        radius: s.borderRadius, transform: s.transform, after: getComputedStyle(el, '::after').content
+      };
+    });
+    const restButton = await readButton();
+    assert.strictEqual(restButton.background, tokenColors.surface, 'Quiet Search uses the shared surface at rest');
+    assert.strictEqual(restButton.color, tokenColors.text, 'Quiet Search uses shared text at rest');
+    assert.strictEqual(restButton.borderColor, tokenColors.borderStrong, 'Quiet Search uses the shared strong border');
+    assert.strictEqual(restButton.radius, '2px', 'landing Quiet component keeps its straight 2px corners');
+    assert.strictEqual(restButton.after, 'none', 'certificate-primary inner keyline is absent');
+    await submit.hover();
+    await page.waitForTimeout(300);
+    const hoverButton = await readButton();
+    assert.strictEqual(hoverButton.background, tokenColors.surface, 'Quiet hover preserves the surface');
+    assert.strictEqual(hoverButton.color, tokenColors.accent, 'Quiet hover uses accent text');
+    assert.strictEqual(hoverButton.borderColor, tokenColors.accent, 'Quiet hover uses an accent border');
+    assert.strictEqual(hoverButton.transform, 'none', 'Quiet hover does not lift inside the input field');
+    await page.mouse.move(0, 0);
+    const activeTab = await page.locator('.landing-uw-pool-tab.is-active').evaluate((el) => getComputedStyle(el).backgroundColor);
+    assert.strictEqual(activeTab, tokenColors.soft, 'selected pool tab uses accent-soft');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    passed++;
+    console.log('  ✓ desktop hero fills the viewport; centered columns; Quiet Search geometry and states are token-correct');
+
+    // Hero funnel: Search is the starting point with a Quiet secondary submit;
+    // Methodology is the quiet text link. Explore duplicated the destination.
     assert.strictEqual(await page.locator('[data-testid="landing-methodology-cta"]').getAttribute('href'), '/methodology');
-    assert.strictEqual(await page.locator('[data-testid="landing-underwriting-cta"]').getAttribute('href'), '/?app=1');
-    assert.strictEqual(await page.locator('.landing-uw-cta-row a').count(), 2, 'exactly two links in the buy box');
+    assert.ok((await page.locator('[data-testid="landing-methodology-cta"]').getAttribute('class')).includes('landing-quiet-link'));
+    assert.strictEqual(await page.locator('.landing-uw-cta-row a').count(), 1, 'exactly one quiet secondary link');
+    assert.strictEqual(await page.locator('[data-testid="landing-underwriting-cta"]').count(), 0, 'duplicate Explore CTA removed');
     // Method strip: pillar and band NAMES only (the score is proprietary: no weights, no cutoffs).
     const pillarText = (await page.locator('.landing-pillar').allInnerTexts()).join('|');
     ['Yield stability', 'Sustainability', 'Capital stickiness', 'Exit liquidity'].forEach((n) => assert.ok(pillarText.includes(n), 'pillar name ' + n));
@@ -208,7 +286,7 @@ async function main() {
     await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'load', timeout: 20000 });
     await page.waitForSelector('#landing-root .landing-hero-underwriting', { timeout: 10000 });
 
-    // Mobile: headline -> search -> primary CTA -> example card; no horizontal overflow.
+    // Mobile: headline -> search -> quiet Methodology link -> example card; no horizontal overflow.
     for (const [w, h] of [[360, 780], [390, 844]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.evaluate(() => window.scrollTo(0, 0));
@@ -225,7 +303,7 @@ async function main() {
     assert.ok(/Scored .+ · live DefiLlama rates/.test(status), 'data-backed status line: ' + status);
     assert.strictEqual(await page.locator('.landing-uw-eyebrow').count(), 0, 'eyebrow chip replaced');
     passed++;
-    console.log('  ✓ mobile: status, headline, search, primary CTA in the first viewport, no overflow');
+    console.log('  ✓ mobile: status, headline, search and Methodology link in the first viewport, no overflow');
 
     await page.setViewportSize({ width: 360, height: 780 });
     await page.waitForTimeout(150);
