@@ -10,19 +10,31 @@
    can't be sliced, or the evaluated value isn't a function — a renamed/moved/
    deleted parser must break the NORTH_STAR gate, not silently skip it. */
 const fs = require('fs');
+const path = require('path');
 const vm = require('vm');
 
 const DECL = 'const parseNaturalLanguageQuery = (query';
 
 function extractParser(appPath) {
-  const src = fs.readFileSync(appPath, 'utf8');
+  let targetPath = appPath;
+  let src = fs.readFileSync(targetPath, 'utf8');
 
-  const start = src.indexOf(DECL);
+  if (/\bSearchNL\s*\.\s*parseNaturalLanguageQuery\b/.test(src)) {
+    targetPath = path.join(path.dirname(appPath), 'search-nl.js');
+    src = fs.readFileSync(targetPath, 'utf8');
+  } else if (src.indexOf(DECL) < 0) {
+    throw new Error(
+      'Could not locate `' + DECL + ' ...` or a `SearchNL.parseNaturalLanguageQuery` delegation in ' + appPath +
+      ' — the top-level parser declaration was renamed or disconnected. Update these tests to track app.js.'
+    );
+  }
+
+  let start = src.indexOf(DECL);
   if (start < 0) {
     throw new Error(
-      'Could not locate `' + DECL + ' ...` in ' + appPath +
+      'Could not locate `' + DECL + ' ...` in ' + targetPath +
       ' — the top-level parser declaration was renamed or moved. ' +
-      'Update these tests to track app.js.'
+      'Update these tests to track app.js / search-nl.js.'
     );
   }
 
@@ -35,7 +47,7 @@ function extractParser(appPath) {
   const endRel = src.indexOf('\n};', start);
   if (endRel < 0) {
     throw new Error(
-      'Located the parser declaration but not its closing `};` in ' + appPath +
+      'Located the parser declaration but not its closing `};` in ' + targetPath +
       ' — the function shape changed unexpectedly.'
     );
   }

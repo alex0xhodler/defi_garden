@@ -225,400 +225,11 @@ function useDebounce(value, delay) {
   return debouncedValue;
 }
 
-// Natural Language Parsing Function
-var parseNaturalLanguageQuery = (query, allTokens = [], allChains = [], allProtocols = []) => {
-  var lowerQuery = query.toLowerCase();
-  var token = '';
-  var chain = '';
-  var poolTypes = [];
-
-  // --- Parse Token ---
-  // Context-aware token extraction with position scoring
-  if (allTokens && allTokens.length > 0) {
-    // PT maturities are variants of one parent asset. The token inventory is
-    // split from pool symbols, so reconstruct only a parent whose underlying
-    // token actually exists; unknown PT-* input must not widen to every PT pool.
-    var ptParentMatch = lowerQuery.match(/^pt-?([a-z0-9]+)$/i);
-    var ptUnderlying = ptParentMatch && allTokens.find(t => String(t).toLowerCase() === ptParentMatch[1].toLowerCase());
-    var exactTokenMatch = allTokens.find(t => t.toLowerCase() === lowerQuery);
-    if (ptParentMatch) {
-      if (ptUnderlying) token = `PT-${String(ptUnderlying).toUpperCase()}`;
-    } else if (exactTokenMatch) {
-      token = exactTokenMatch;
-    } else {
-      // Split query into words for context analysis
-      var _words = lowerQuery.split(/\s+/);
-
-      // Filter out qualifier words that aren't tokens
-      var _qualifierWords = ['best', 'highest', 'top', 'good', 'great', 'yields', 'yield', 'farming', 'opportunities', 'rates', 'apy'];
-      var _filteredWords = _words.filter(word => !_qualifierWords.includes(word));
-
-      // Find chain context indicators to exclude words after them
-      var chainIndicators = ['on', 'chain', 'network', 'blockchain'];
-      var tokenCandidateWords = [];
-      var wordsAfterChainIndicators = [];
-      for (var i = 0; i < _filteredWords.length; i++) {
-        if (chainIndicators.includes(_filteredWords[i])) {
-          // Stop including words after chain indicators
-          tokenCandidateWords = _filteredWords.slice(0, i);
-          wordsAfterChainIndicators = _filteredWords.slice(i + 1);
-          break;
-        }
-      }
-
-      // If no chain indicators found, use first few filtered words (typically tokens come first)
-      if (tokenCandidateWords.length === 0) {
-        tokenCandidateWords = _filteredWords.slice(0, Math.min(3, _filteredWords.length));
-      }
-      var tokenCandidateText = tokenCandidateWords.join(' ');
-
-      // Common trading tokens (prioritize these)
-      var commonTokens = ['USDC', 'USDT', 'DAI', 'ETH', 'WETH', 'BTC', 'WBTC', 'UNI', 'LINK', 'AAVE', 'COMP', 'MKR'];
-
-      // Score tokens based on context and priority
-      var tokenScores = [];
-      var _loop = function () {
-        var tokenLower = t.toLowerCase();
-        var escapedToken = tokenLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        var wordBoundaryRegex = new RegExp(`\\b${escapedToken}\\b`, 'i');
-
-        // Skip if this token appears after chain indicators (likely it's being used as a chain name)
-        if (wordsAfterChainIndicators.some(word => word.toLowerCase() === tokenLower)) {
-          return 1; // continue
-        }
-        if (wordBoundaryRegex.test(tokenCandidateText)) {
-          var score = 0;
-
-          // Position scoring: earlier words get higher scores
-          var tokenPosition = tokenCandidateText.toLowerCase().indexOf(tokenLower);
-          score += Math.max(0, 100 - tokenPosition * 10);
-
-          // Common token bonus
-          if (commonTokens.includes(t)) {
-            score += 50;
-          }
-
-          // Length bonus (prefer longer, more specific tokens)
-          score += t.length * 2;
-          tokenScores.push({
-            token: t,
-            score
-          });
-        }
-      };
-      for (var t of allTokens) {
-        if (_loop()) continue;
-      }
-
-      // Sort by score and pick the highest
-      if (tokenScores.length > 0) {
-        tokenScores.sort((a, b) => b.score - a.score);
-        token = tokenScores[0].token;
-      }
-
-      // Fallback: if no matches in candidate text, try token candidate text only (not full query)
-      if (!token && tokenCandidateText) {
-        var _loop2 = function () {
-            var tokenLower = _t.toLowerCase();
-
-            // Skip if this token appears after chain indicators (likely it's being used as a chain name)
-            if (wordsAfterChainIndicators.some(word => word.toLowerCase() === tokenLower)) {
-              return 0; // continue
-            }
-            if (_t.length >= 3 && tokenCandidateText.toLowerCase().includes(tokenLower)) {
-              // Double-check this isn't likely a chain name or qualifier word.
-              // Must stay in sync with the `chainAliases` map declared below (in
-              // TDZ here, so its keys can't be referenced directly): every alias
-              // key — short AND long — belongs here so no chain alias leaks into
-              // the token slot via this substring test.
-              var _chainNames = ['eth', 'ethereum', 'polygon', 'matic', 'arb', 'arbitrum', 'op', 'optimism', 'bnb', 'bsc', 'binance', 'avax', 'avalanche', 'sol', 'solana', 'ftm', 'fantom', 'zksync', 'base', 'linea', 'celo', 'gnosis', 'moonbeam', 'cronos'];
-              var qualifierWordsCheck = ['best', 'highest', 'top', 'good', 'great', 'yields', 'yield', 'farming', 'opportunities', 'rates', 'apy'];
-              if (!_chainNames.includes(tokenLower) && !qualifierWordsCheck.includes(tokenLower)) {
-                token = _t;
-                return 1; // break
-              }
-            }
-          },
-          _ret;
-        for (var _t of allTokens) {
-          _ret = _loop2();
-          if (_ret === 0) continue;
-          if (_ret === 1) break;
-        }
-      }
-    }
-  }
-
-  // --- Parse Chain ---
-  // Mapping for common chain aliases
-  var chainAliases = {
-    'eth': 'Ethereum',
-    'ethereum': 'Ethereum',
-    'polygon': 'Polygon',
-    'matic': 'Polygon',
-    'arb': 'Arbitrum',
-    'arbitrum': 'Arbitrum',
-    'op': 'Optimism',
-    'optimism': 'Optimism',
-    'bnb': 'BNB Chain',
-    'bsc': 'BNB Chain',
-    'binance': 'BNB Chain',
-    'avax': 'Avalanche',
-    'avalanche': 'Avalanche',
-    'sol': 'Solana',
-    'solana': 'Solana',
-    'ftm': 'Fantom',
-    'fantom': 'Fantom',
-    'zksync': 'zkSync Era',
-    'base': 'Base',
-    'linea': 'Linea',
-    'celo': 'Celo',
-    'gnosis': 'Gnosis',
-    'moonbeam': 'Moonbeam',
-    'cronos': 'Cronos'
-  };
-  if (allChains && allChains.length > 0) {
-    var escapeRegex = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-    // Short common aliases first (eth, arb, sol, op, ...) — word-boundary
-    // matched so a substring like "op" can't misfire inside "top yields".
-    for (var alias in chainAliases) {
-      var aliasRegex = new RegExp(`\\b${escapeRegex(alias)}\\b`, 'i');
-      if (aliasRegex.test(lowerQuery)) {
-        var matchedChain = chainAliases[alias];
-        if (allChains.includes(matchedChain)) {
-          // Ensure it's a valid, available chain
-          chain = matchedChain;
-          break;
-        }
-      }
-    }
-
-    // Fall back to matching any live chain name directly. chainAliases only
-    // covers ~25 common chains; allChains carries every chain actually
-    // present in the pool data (e.g. newer chains like Plasma), so a query
-    // naming one of those verbatim should still resolve.
-    if (!chain) {
-      for (var c of allChains) {
-        var chainRegex = new RegExp(`\\b${escapeRegex(c.toLowerCase())}\\b`, 'i');
-        if (chainRegex.test(lowerQuery)) {
-          chain = c;
-          break;
-        }
-      }
-    }
-  }
-
-  // --- Parse Pool Types ---
-  // Word-boundary stem match: catches "lending", "lend", "lender(s)" (e.g.
-  // "kamino lenders") without a per-string special case.
-  if (/\blend(ing|ers?)?\b/.test(lowerQuery)) {
-    poolTypes.push('Lending');
-  }
-  if (lowerQuery.includes('lp') || lowerQuery.includes('dex')) {
-    poolTypes.push('LP/DEX');
-  }
-  if (lowerQuery.includes('staking') || lowerQuery.includes('stake')) {
-    poolTypes.push('Staking');
-  }
-  if (/\brwa\b/.test(lowerQuery) || /real[\s-]world/.test(lowerQuery)) {
-    poolTypes.push('RWA');
-  }
-  if (/\bpendle\b/.test(lowerQuery) || /yield[\s-]derivativ/.test(lowerQuery)) {
-    poolTypes.push('Yield Derivatives');
-  }
-  // Only add Yield Farming if it's explicitly mentioned as the main activity, not just descriptive
-  if (lowerQuery.includes('farm') || lowerQuery.includes('farming')) {
-    poolTypes.push('Yield Farming');
-  }
-  // Don't automatically add "Yield Farming" for generic "yield" mentions in queries like "best usdc yields"
-
-  // Deduplicate pool types
-  poolTypes = [...new Set(poolTypes)];
-
-  // --- Parse Protocols ---
-  var protocols = [];
-
-  // Create dynamic protocol aliases from available protocols list
-  var protocolAliases = {};
-
-  // If we have available protocols, use them; otherwise fall back to static list
-  if (allProtocols && allProtocols.length > 0) {
-    // Generate aliases dynamically from available protocols
-    allProtocols.forEach(protocol => {
-      var friendlyName = protocol.friendlyName || protocol;
-      var lowerFriendly = friendlyName.toLowerCase();
-
-      // Create variations for each protocol
-      var aliases = [lowerFriendly];
-
-      // Add common variations
-      if (lowerFriendly.includes('v2')) aliases.push(lowerFriendly.replace('v2', 'v-2'));
-      if (lowerFriendly.includes('v3')) aliases.push(lowerFriendly.replace('v3', 'v-3'));
-      if (lowerFriendly.includes('-')) aliases.push(lowerFriendly.replace(/-/g, ' '));
-      if (lowerFriendly.includes(' ')) aliases.push(lowerFriendly.replace(/\s+/g, '-'));
-
-      // Add original names if available
-      if (protocol.originalNames && Array.isArray(protocol.originalNames)) {
-        protocol.originalNames.forEach(name => {
-          aliases.push(name.toLowerCase());
-        });
-      }
-      protocolAliases[friendlyName] = [...new Set(aliases)]; // Deduplicate
-    });
-  } else {
-    // Fallback to static aliases for core protocols
-    Object.assign(protocolAliases, {
-      'Aave': ['aave', 'aave-v2', 'aave-v3'],
-      'Compound': ['compound', 'compound-v2', 'compound-v3', 'comp'],
-      'Uniswap': ['uniswap', 'uniswap-v2', 'uniswap-v3', 'uni'],
-      'Curve': ['curve', 'curve-dex', 'crv'],
-      'Morpho': ['morpho', 'morpho-blue'],
-      'Euler': ['euler'],
-      'Venus': ['venus'],
-      'Aerodrome': ['aerodrome', 'aerodrome-slipstream'],
-      'PancakeSwap': ['pancakeswap', 'pancakeswap-v2', 'pancakeswap-v3', 'pcs'],
-      'Lido': ['lido'],
-      'Rocket Pool': ['rocket-pool', 'rocketpool', 'rpl'],
-      'Ether.fi': ['ether.fi', 'ether.fi-stake', 'etherfi'],
-      'Jito': ['jito', 'jito-liquid-staking'],
-      'Marinade': ['marinade'],
-      'Raydium': ['raydium'],
-      'Orca': ['orca'],
-      'Balancer': ['balancer', 'balancer-v2', 'bal'],
-      'Yearn': ['yearn', 'yearn-finance', 'yearn-v2'],
-      'Pendle': ['pendle', 'pendle-finance'],
-      'Sonic': ['sonic', 'sonic-protocol'],
-      'Trader Joe': ['trader-joe', 'traderjoe', 'joe'],
-      'SpookySwap': ['spookyswap', 'spooky', 'boo'],
-      'SushiSwap': ['sushiswap', 'sushi'],
-      'Convex': ['convex', 'cvx'],
-      'Frax': ['frax', 'frax-finance'],
-      'GMX': ['gmx'],
-      'Stargate': ['stargate', 'stg']
-    });
-  }
-
-  // Protocol context keywords that typically precede protocol names
-  var protocolKeywords = ['on', 'via', 'using', 'through', 'from', 'with', 'in'];
-
-  // Method 1: Look for protocols after context keywords
-  var words = lowerQuery.split(/\s+/);
-  var qualifierWords = ['best', 'highest', 'top', 'good', 'great', 'yields', 'yield', 'farming', 'opportunities', 'rates', 'apy'];
-  var filteredWords = words.filter(word => !qualifierWords.includes(word));
-
-  // Chain names to avoid protocol conflicts
-  var chainNames = ['base', 'ethereum', 'polygon', 'arbitrum', 'optimism', 'avalanche', 'fantom', 'solana', 'binance', 'bnb'];
-  var _loop3 = function () {
-    if (protocolKeywords.includes(filteredWords[_i])) {
-      var protocolCandidate = filteredWords[_i + 1];
-
-      // Skip if the candidate is likely a chain name
-      if (chainNames.includes(protocolCandidate)) {
-        return 1; // continue
-      }
-
-      // Find matching protocol
-      for (var [_friendlyName2, _aliases2] of Object.entries(protocolAliases)) {
-        if (_aliases2.some(alias => alias === protocolCandidate || protocolCandidate.includes(alias))) {
-          protocols.push(_friendlyName2);
-          break;
-        }
-      }
-    }
-  };
-  for (var _i = 0; _i < filteredWords.length - 1; _i++) {
-    if (_loop3()) continue;
-  }
-
-  // Method 2: Direct protocol name detection (fallback)
-  if (protocols.length === 0) {
-    var _escapeRegex = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    for (var [friendlyName, aliases] of Object.entries(protocolAliases)) {
-      var aliasMatch = aliases.find(alias => {
-        // Skip if the alias is likely a chain name
-        if (chainNames.includes(alias)) return false;
-        var isMultiWord = /\s/.test(alias);
-
-        // Forward: the alias appears in the query. Single-word aliases are
-        // matched with a strict, both-ends word boundary — short static
-        // fallback abbreviations ("comp", "bal", "joe") would otherwise
-        // false-match substrings of unrelated words ("compare", "global",
-        // "joel"). Multi-word aliases only need a LEADING boundary: live
-        // friendly names derived from a slug can end in a word-fragment
-        // (e.g. "kamino-lend" -> "Kamino lend"), so "kamino lending" must
-        // still match the "kamino lend" prefix — the fragment only occurs
-        // in a phrase's last word, and the earlier word(s) already carry
-        // enough specificity to keep this safe.
-        var forwardRegex = new RegExp(isMultiWord ? `\\b${_escapeRegex(alias)}` : `\\b${_escapeRegex(alias)}\\b`, 'i');
-        if (forwardRegex.test(lowerQuery)) return true;
-
-        // Reverse: a bare protocol word ("kamino") is one of the words
-        // making up a longer multi-word friendly name ("kamino lend").
-        return alias.split(/\s+/).includes(lowerQuery);
-      });
-      if (aliasMatch) {
-        protocols.push(friendlyName);
-      }
-    }
-  }
-
-  // Method 3: Protocol-first detection (e.g., "aave on arbitrum")
-  if (protocols.length === 0) {
-    var firstFilteredWord = filteredWords[0];
-    if (firstFilteredWord) {
-      for (var [_friendlyName, _aliases] of Object.entries(protocolAliases)) {
-        if (_aliases.includes(firstFilteredWord)) {
-          protocols.push(_friendlyName);
-          break;
-        }
-      }
-    }
-  }
-
-  // Deduplicate protocols
-  protocols = [...new Set(protocols)];
-
-  // --- Auto-set Chain for Protocol-Specific Contexts ---
-  // If a protocol is detected but no chain is specified, auto-set the primary chain for that protocol
-  if (protocols.length > 0 && !chain) {
-    var protocolChainMapping = {
-      'aerodrome': 'Base',
-      'uniswap': 'Ethereum',
-      // Default to mainnet for Uniswap
-      'curve': 'Ethereum' // Default to mainnet for Curve
-      // Add more as needed
-    };
-    for (var protocol of protocols) {
-      if (protocolChainMapping[protocol.toLowerCase()]) {
-        chain = protocolChainMapping[protocol.toLowerCase()];
-        break; // Use the first matching protocol's chain
-      }
-    }
-  }
-
-  // A bare protocol name (e.g. "pendle") is a protocol search, not a token
-  // search: the protocol's pools are built on many different underlying tokens,
-  // so restricting to a same-named token (PENDLE) wrongly empties the result.
-  // When the extracted token is really just a detected protocol's own name,
-  // drop it and let the protocol (+ any category) filter drive the results.
-  if (token && protocols.some(p => p.toLowerCase() === token.toLowerCase())) {
-    token = '';
-  }
-  return {
-    token,
-    chain,
-    poolTypes,
-    protocols
-  };
-};
-
-// Helper function to normalize protocol names for consistent matching
-var normalizeProtocolName = protocolName => {
-  if (!protocolName) return protocolName;
-  // Convert to title case - first letter uppercase, rest lowercase
-  return protocolName.charAt(0).toUpperCase() + protocolName.slice(1).toLowerCase();
-};
+// Canonical natural-language parser, protocol normalization, and token matcher
+// live in search-nl.js (window.SearchNL) so landing.js and app.js share one
+// source of truth.
+var parseNaturalLanguageQuery = (query, allTokens = [], allChains = [], allProtocols = []) => window.SearchNL.parseNaturalLanguageQuery(query, allTokens, allChains, allProtocols);
+var normalizeProtocolName = protocolName => window.SearchNL.normalizeProtocolName(protocolName);
 
 // Helper function to get chain brand colors
 var getChainColor = chainName => {
@@ -641,80 +252,7 @@ var getChainColor = chainName => {
   };
   return chainColors[chainName] || '#6B7280'; // Default gray color
 };
-
-// Helper function to get friendly protocol names
-var getFriendlyProtocolName = protocolName => {
-  if (!protocolName) return protocolName;
-  var protocolNameMap = {
-    // Aave variants
-    'aave-v2': 'Aave',
-    'aave-v3': 'Aave',
-    'aave': 'Aave',
-    // Compound variants
-    'compound-v2': 'Compound',
-    'compound-v3': 'Compound',
-    'compound': 'Compound',
-    // Uniswap variants
-    'uniswap-v2': 'Uniswap',
-    'uniswap-v3': 'Uniswap',
-    'uniswap': 'Uniswap',
-    // Curve variants
-    'curve-dex': 'Curve',
-    'curve': 'Curve',
-    // Balancer variants
-    'balancer-v2': 'Balancer',
-    'balancer': 'Balancer',
-    // PancakeSwap variants
-    'pancakeswap-v2': 'PancakeSwap',
-    'pancakeswap-v3': 'PancakeSwap',
-    'pancakeswap-amm': 'PancakeSwap',
-    'pancakeswap': 'PancakeSwap',
-    // Aerodrome variants
-    'aerodrome-slipstream': 'Aerodrome',
-    'aerodrome': 'Aerodrome',
-    // Morpho variants
-    'morpho-blue': 'Morpho',
-    'morpho': 'Morpho',
-    // Lido variants
-    'lido': 'Lido',
-    // Rocket Pool variants
-    'rocket-pool': 'Rocket Pool',
-    'rocketpool': 'Rocket Pool',
-    // Ether.fi variants
-    'ether.fi-stake': 'Ether.fi',
-    'ether.fi': 'Ether.fi',
-    // Jito variants
-    'jito-liquid-staking': 'Jito',
-    'jito': 'Jito',
-    // Yearn variants
-    'yearn-finance': 'Yearn',
-    'yearn': 'Yearn',
-    // Convex variants
-    'convex-finance': 'Convex',
-    'convex': 'Convex',
-    // GMX variants
-    'gmx-v2-perps': 'GMX',
-    'gmx': 'GMX',
-    // Camelot variants
-    'camelot-v2': 'Camelot',
-    'camelot-v3': 'Camelot',
-    'camelot': 'Camelot',
-    // Venus variants
-    'venus-core-pool': 'Venus',
-    'venus': 'Venus',
-    // Pendle variants
-    'pendle': 'Pendle',
-    // Raydium variants
-    'raydium': 'Raydium',
-    // Orca variants
-    'orca': 'Orca',
-    // Marinade variants
-    'marinade': 'Marinade'
-  };
-
-  // Return mapped name or capitalize first letter of original
-  return protocolNameMap[protocolName.toLowerCase()] || protocolName.charAt(0).toUpperCase() + protocolName.slice(1).replace(/-/g, ' ');
-};
+var getFriendlyProtocolName = protocolName => window.SearchNL.getFriendlyProtocolName(protocolName);
 
 // Custom hook for typing placeholder animation
 function useTypingPlaceholder(phrases, typingSpeed = 150, deletingSpeed = 75, pauseTime = 2000) {
@@ -1134,17 +672,7 @@ var isStableSymbol = symbol => {
 // substring match would admit unrelated symbols such as OPT-USDC.
 // Trust rails stay orthogonal: the DEFAULT_MIN_TVL floor and APY sanity /
 // anomaly demotion still apply to every matched pool downstream.
-var symbolMatchesToken = (poolSymbol, token) => {
-  if (!poolSymbol || !token) return false;
-  var symbol = String(poolSymbol).toUpperCase();
-  var wanted = String(token).toUpperCase();
-  if (wanted === 'PT' || wanted.startsWith('PT-')) {
-    if (!symbol.startsWith(wanted)) return false;
-    var boundary = symbol.charAt(wanted.length);
-    return !boundary || '-_/ '.includes(boundary);
-  }
-  return symbol.includes(wanted);
-};
+var symbolMatchesToken = (poolSymbol, token) => window.SearchNL.symbolMatchesToken(poolSymbol, token);
 
 // Main App Component
 function App() {
@@ -1362,7 +890,7 @@ function App() {
       pool: params.get('pool') || ''
     };
   };
-  var updateUrl = (token, chain, poolTypes, protocols, minTvl, minApy) => {
+  var updateUrl = (token, chain, poolTypes, protocols, minTvl, minApy, chainModeOverride) => {
     var params = new URLSearchParams();
     if (token) params.set('token', token);
     if (chain) params.set('chain', chain);
@@ -1377,10 +905,14 @@ function App() {
       params.set('lang', language);
     }
     var newUrl = params.toString() ? `${window.location.pathname}?${params.toString()}` : window.location.pathname;
-    window.history.pushState({}, '', newUrl);
+    var currentPathAndSearch = `${window.location.pathname}${window.location.search}`;
+    if (newUrl !== currentPathAndSearch) {
+      window.history.pushState({}, '', newUrl);
+    }
 
     // Update page title with localized text
-    if (chain && chainMode && !token) {
+    var isChainMode = chainModeOverride !== undefined ? chainModeOverride : chainMode;
+    if (chain && isChainMode && !token) {
       document.title = t('chainPageTitle', chain);
     } else if (token) {
       document.title = t('tokenPageTitle', token);
@@ -2196,76 +1728,31 @@ function App() {
     return tokens;
   }, [pools]);
 
-  // Filter tokens for autocomplete with smart ordering, and handle natural language detection
-  var autocompleteTokens = useMemo(() => {
-    if (!debouncedSearchInput || debouncedSearchInput.length < 1) {
-      return [];
+  // Search index + live typeahead suggestions share the canonical engine in
+  // search-nl.js (`window.SearchNL`) so `/` and `/?app=1` behave identically.
+  var searchIndex = useMemo(() => {
+    if (typeof window !== 'undefined' && window.SearchNL) {
+      return window.SearchNL.buildSearchIndex(pools);
     }
-    var searchTerm = debouncedSearchInput.toUpperCase();
-
-    // Check if this looks like a natural language query
-    var isNaturalLanguage = debouncedSearchInput.split(' ').length > 1 || /\b(best|highest|top|yield|yields|lending|staking|farming|opportunities|on|for|eth|btc|usdc|base|arbitrum|polygon|aave|compound|uniswap|curve|morpho|euler|venus)\b/i.test(debouncedSearchInput);
-    if (isNaturalLanguage) {
-      // For natural language, try to parse and provide relevant suggestions
-      var {
-        token,
-        chain,
-        poolTypes,
-        protocols
-      } = parseNaturalLanguageQuery(debouncedSearchInput, availableTokens, allAvailableChains, availableProtocols?.all || []);
-
-      // Return suggestions based on parsed results
-      var suggestions = [];
-
-      // Build descriptive suggestion showing what was parsed
-      var parsedComponents = [];
-      if (token) parsedComponents.push(token);
-      if (protocols.length > 0) parsedComponents.push(`on ${protocols.join(', ')}`);
-      if (chain) parsedComponents.push(`(${chain})`);
-      if (poolTypes.length > 0) parsedComponents.push(`[${poolTypes.join(', ')}]`);
-      if (parsedComponents.length > 0) {
-        suggestions.push(parsedComponents.join(' '));
-      }
-
-      // Add the primary token if detected
-      if (token && !suggestions.includes(token)) {
-        suggestions.push(token);
-      }
-
-      // Add related tokens if a token is partially matched but not exactly found
-      if (!token && availableTokens && availableTokens.length > 0) {
-        availableTokens.forEach(t => {
-          if (debouncedSearchInput.toLowerCase().includes(t.toLowerCase()) && t.length >= 2) {
-            suggestions.push(t);
-          }
-        });
-      }
-      return suggestions.slice(0, 5); // Limit natural language suggestions
+    return {
+      tokens: availableTokens,
+      chains: allAvailableChains,
+      protocols: availableProtocols?.all || []
+    };
+  }, [pools, availableTokens, allAvailableChains, availableProtocols]);
+  var typeaheadModel = useMemo(() => {
+    if (!showAutocomplete || !searchInput || searchInput.trim().length < 1 || typeof window === 'undefined' || !window.SearchNL) {
+      return {
+        isOpen: false,
+        items: []
+      };
     }
-
-    // Standard token autocomplete logic
-    var exactMatches = [];
-    var startsWith = [];
-    var contains = [];
-
-    // Safety check for availableTokens
-    if (!availableTokens || availableTokens.length === 0) {
-      return [];
-    }
-    availableTokens.forEach(token => {
-      if (token === searchTerm) {
-        exactMatches.push(token);
-      } else if (token.startsWith(searchTerm)) {
-        startsWith.push(token);
-      } else if (token.includes(searchTerm)) {
-        contains.push(token);
-      }
+    return window.SearchNL.buildTypeaheadModel(searchInput, pools, searchIndex, {
+      lang: language,
+      hasPoolData: pools.length > 0
     });
-
-    // Return prioritized results: exact matches first, then starts with, then contains
-    var results = [...exactMatches, ...startsWith, ...contains];
-    return results;
-  }, [availableTokens, debouncedSearchInput, allAvailableChains, availableProtocols]);
+  }, [showAutocomplete, searchInput, pools, searchIndex, language]);
+  var autocompleteItems = typeaheadModel.items || [];
 
   // Get all available chains from all pools (for natural language parsing)
   var allAvailableChains = useMemo(() => {
@@ -2433,6 +1920,29 @@ function App() {
     return counts;
   }, [selectedToken, selectedChain, chainMode, pools]);
 
+  // Update URL when filters change (but not during initial load, popstate events, or pool detail view).
+  // Kept BEFORE the filteredPools effect so window.location reflects the new query
+  // before the new .pool-card list commits to the DOM.
+  useEffect(() => {
+    // 225 round 3c P0 companion guard: on a `?chain=…&minTvl=…&pool=<id>`
+    // arrival this effect fires the moment isInitialLoad flips (~100ms) —
+    // BEFORE pools have resolved — and updateUrl rewrites the URL without
+    // the pool param, so the pool-detail resolver (which re-reads the URL
+    // once pools land) finds nothing and the deep-linked detail never
+    // opens. While an unconsumed ?pool= param is still in the URL, leave
+    // the URL alone; the resolver (or the 072 dead-pool state) owns it.
+    if (getUrlParams().pool && currentView !== 'pool-detail') return;
+    if (!isInitialLoad && currentView !== 'pool-detail') {
+      if (chainMode && selectedChain && !selectedToken) {
+        // Chain-first mode URL updates
+        updateUrl('', selectedChain, selectedPoolTypes, selectedProtocols, minTvl, minApy);
+      } else if (selectedToken) {
+        // Token-first mode URL updates
+        updateUrl(selectedToken, selectedChain, selectedPoolTypes, selectedProtocols, minTvl, minApy);
+      }
+    }
+  }, [selectedToken, selectedChain, selectedPoolTypes, selectedProtocols, minTvl, minApy, isInitialLoad, chainMode, currentView]);
+
   // Filter and sort pools when token, chain, TVL, or APY selection changes
   useEffect(() => {
     // Don't run filtering logic when in pool detail view
@@ -2590,27 +2100,6 @@ function App() {
     }, 250);
     return () => clearTimeout(timer);
   }, [filteredPools]);
-
-  // Update URL when filters change (but not during initial load, popstate events, or pool detail view)
-  useEffect(() => {
-    // 225 round 3c P0 companion guard: on a `?chain=…&minTvl=…&pool=<id>`
-    // arrival this effect fires the moment isInitialLoad flips (~100ms) —
-    // BEFORE pools have resolved — and updateUrl rewrites the URL without
-    // the pool param, so the pool-detail resolver (which re-reads the URL
-    // once pools land) finds nothing and the deep-linked detail never
-    // opens. While an unconsumed ?pool= param is still in the URL, leave
-    // the URL alone; the resolver (or the 072 dead-pool state) owns it.
-    if (getUrlParams().pool && currentView !== 'pool-detail') return;
-    if (!isInitialLoad && currentView !== 'pool-detail') {
-      if (chainMode && selectedChain && !selectedToken) {
-        // Chain-first mode URL updates
-        updateUrl('', selectedChain, selectedPoolTypes, selectedProtocols, minTvl, minApy);
-      } else if (selectedToken) {
-        // Token-first mode URL updates
-        updateUrl(selectedToken, selectedChain, selectedPoolTypes, selectedProtocols, minTvl, minApy);
-      }
-    }
-  }, [selectedToken, selectedChain, selectedPoolTypes, selectedProtocols, minTvl, minApy, isInitialLoad, chainMode, currentView]);
   // Handle chain selection for chain-first mode
   var handleChainSelect = chainName => {
     setChainMode(true);
@@ -2656,7 +2145,7 @@ function App() {
     // 247 world: search-as-navigation — a token submitted from pool view
     // (autocomplete pick or the search button) leaves pool view first; the
     // rest of this handler then runs exactly as it does from the grid.
-    exitPoolViewForNewSearch();
+    exitPoolViewForNewSearch(true);
     setChainMode(false); // Switch to token-first mode
 
     // Simple search tracking - capture the full search input at search completion
@@ -2670,6 +2159,7 @@ function App() {
     setShowAutocomplete(false);
     setShowFilters(true); // Show filters after token selection
     setHighlightedIndex(-1);
+    updateUrl(token, selectedChain, selectedPoolTypes, selectedProtocols, minTvl, minApy, false);
 
     // Close mobile keyboard by blurring the input
     var searchInputEl = document.querySelector('.search-input');
@@ -2694,19 +2184,135 @@ function App() {
 
     // URL will be updated by the useEffect
   };
+  var applyTypeaheadItem = item => {
+    if (!item) return;
+    if (item.kind === 'pool' && item.pool) {
+      setShowAutocomplete(false);
+      setHighlightedIndex(-1);
+      handlePoolClick(item.pool, null, -1, 'search_typeahead');
+      return;
+    }
+    var f = item.filters || {};
+    var nextToken = f.token || '';
+    var nextChain = f.chain || '';
+    var nextPoolTypes = Array.isArray(f.poolTypes) ? f.poolTypes : [];
+    var nextProtocols = Array.isArray(f.protocols) ? f.protocols.map(normalizeProtocolName) : [];
+    var nextChainMode = !!(nextChain && !nextToken);
+    exitPoolViewForNewSearch(true);
+    var nextMinTvl = nextChainMode ? DEFAULT_MIN_TVL : minTvl;
+    setSelectedToken(nextToken);
+    setSelectedChain(nextChain);
+    setSelectedPoolTypes(nextPoolTypes);
+    setSelectedProtocols(nextProtocols);
+    setChainMode(nextChainMode);
+    if (nextChainMode) setMinTvl(DEFAULT_MIN_TVL);
+    setSearchInput(nextToken || item.label || searchInput);
+    setShowFilters(true);
+    setShowAutocomplete(false);
+    setHighlightedIndex(-1);
+    updateUrl(nextToken, nextChain, nextPoolTypes, nextProtocols, nextMinTvl, minApy, nextChainMode);
+    Analytics.trackSearch(searchInput || nextToken || nextChain, {
+      selected_token: nextToken || undefined,
+      selected_chain: nextChain || undefined,
+      input_method: 'autocomplete',
+      language
+    });
+    var searchInputEl = document.querySelector('.search-input, .app-search-input');
+    if (searchInputEl) searchInputEl.blur();
+    if (window.matchMedia('(max-width: 768px)').matches) {
+      setTimeout(() => {
+        var resultsSection = document.querySelector('.results-section');
+        if (resultsSection) {
+          resultsSection.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+            inline: 'nearest'
+          });
+        }
+      }, 100);
+    }
+  };
+  var applyNlQuery = rawQuery => {
+    var query = String(rawQuery || '').trim();
+    if (!query) {
+      if (currentView === 'pool-detail') {
+        handleSearchClearFromPoolView();
+      }
+      return;
+    }
+    var {
+      token,
+      chain,
+      poolTypes,
+      protocols
+    } = parseNaturalLanguageQuery(query, availableTokens, allAvailableChains, availableProtocols?.all || []);
+    var effectiveChain = chain || (!token && (protocols.length > 0 || poolTypes.length > 0) ? 'All' : '');
+    if (token || effectiveChain || protocols.length > 0 || poolTypes.length > 0) {
+      var nextProtocols = (protocols || []).map(normalizeProtocolName);
+      var nextChainMode = !!(effectiveChain && !token);
+      var nextMinTvl = nextChainMode ? DEFAULT_MIN_TVL : minTvl;
+      exitPoolViewForNewSearch(true);
+      setSelectedToken(token || '');
+      setSelectedChain(effectiveChain || '');
+      setSelectedPoolTypes(poolTypes || []);
+      setSelectedProtocols(nextProtocols);
+      if (nextChainMode) {
+        setChainMode(true);
+        setMinTvl(DEFAULT_MIN_TVL);
+      } else {
+        setChainMode(false);
+      }
+      setShowFilters(true);
+      setShowAutocomplete(false);
+      setHighlightedIndex(-1);
+      updateUrl(token || '', effectiveChain || '', poolTypes || [], nextProtocols, nextMinTvl, minApy, nextChainMode);
+      pendingNlSearchTrackRef.current = {
+        query,
+        selectedResult: token || effectiveChain || protocols[0] || poolTypes[0] || '',
+        context: {
+          selected_token: token || undefined,
+          selected_chain: effectiveChain || undefined,
+          input_method: 'nl_search',
+          chainMode: !!effectiveChain && !token,
+          language
+        }
+      };
+      return;
+    }
+    Analytics.trackSearchAbandonment(query, 0, {
+      resultsCount: 0,
+      language
+    });
+  };
+  var submitSearchFromButton = () => {
+    var query = searchInput.trim();
+    if (!query) return;
+    if (highlightedIndex >= 0 && showAutocomplete && autocompleteItems[highlightedIndex]) {
+      applyTypeaheadItem(autocompleteItems[highlightedIndex]);
+      return;
+    }
+    var parsed = parseNaturalLanguageQuery(query, availableTokens, allAvailableChains, availableProtocols?.all || []);
+    if (parsed.token || parsed.chain || parsed.protocols.length > 0 || parsed.poolTypes.length > 0) {
+      applyNlQuery(query);
+      return;
+    }
+    var fallbackItem = autocompleteItems.find(it => it.kind !== 'all') || autocompleteItems[0];
+    if (fallbackItem) {
+      applyTypeaheadItem(fallbackItem);
+    } else {
+      applyNlQuery(query);
+    }
+  };
 
   // Handle search input changes
   var handleSearchInputChange = e => {
     var value = e.target.value;
-    var previousValue = searchInput;
-
-    // Search abandonment analytics disabled temporarily
-    // TODO: Re-enable with proper safety checks
-
     setSearchInput(value);
 
-    // Clear selected token if input doesn't match
-    if (value !== selectedToken) {
+    // Clear active filters only when typing in the pre-results entry shell;
+    // keep the grid / pool-detail view mounted while typing in the header bar.
+    var hasActiveResults = !!(selectedToken || chainMode && selectedChain);
+    if (!hasActiveResults && currentView !== 'pool-detail' && value !== selectedToken) {
       setSelectedToken('');
       setFilteredPools([]);
       setSelectedChain('');
@@ -2716,21 +2322,19 @@ function App() {
     }
 
     // Show autocomplete if there's input
-    setShowAutocomplete(value.length > 0);
+    setShowAutocomplete(value.trim().length > 0);
     setHighlightedIndex(-1);
   };
 
   // Handle input focus
   var handleInputFocus = () => {
-    // Only show autocomplete if there's input AND no token is selected (user is searching)
-    if (searchInput.length > 0 && !selectedToken) {
+    if (searchInput.trim().length > 0 && !selectedToken && currentView !== 'pool-detail') {
       setShowAutocomplete(true);
     }
   };
 
   // Handle input blur to close autocomplete
   var handleInputBlur = () => {
-    // Delay hiding to allow for clicks on autocomplete items
     setTimeout(() => {
       setShowAutocomplete(false);
       setHighlightedIndex(-1);
@@ -2741,91 +2345,20 @@ function App() {
   var handleKeyDown = e => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (highlightedIndex >= 0 && showAutocomplete && autocompleteTokens.length > 0) {
-        // If an autocomplete suggestion is highlighted, select it
-        handleTokenSelect(autocompleteTokens[highlightedIndex]);
+      if (highlightedIndex >= 0 && showAutocomplete && autocompleteItems[highlightedIndex]) {
+        applyTypeaheadItem(autocompleteItems[highlightedIndex]);
       } else {
-        // Otherwise, attempt to parse natural language
-        var query = searchInput.trim();
-        if (query) {
-          // 247 world: search-as-navigation — a new query typed from pool
-          // view leaves pool view first; the NL parse below then runs
-          // exactly as it does from the grid.
-          exitPoolViewForNewSearch();
-          var {
-            token,
-            chain,
-            poolTypes,
-            protocols
-          } = parseNaturalLanguageQuery(query, availableTokens, allAvailableChains, availableProtocols?.all || []);
-
-          // Apply filters based on natural language parsing
-          // Prioritize natural language over current state if found
-
-          // A protocol/pool-type query with no token or chain ("convex",
-          // "kamino lending", "morpho lending") still needs a display mode
-          // to render results in — default it into the existing "All
-          // chains" mode so it reuses that mode's filtering/render path
-          // instead of resolving to an empty screen.
-          var effectiveChain = chain || (!token && (protocols.length > 0 || poolTypes.length > 0) ? 'All' : '');
-          if (token) setSelectedToken(token);
-          if (effectiveChain) setSelectedChain(effectiveChain);
-          if (poolTypes.length > 0) setSelectedPoolTypes(poolTypes);
-          if (protocols.length > 0) setSelectedProtocols(protocols.map(normalizeProtocolName));
-
-          // Set chain mode if chain is detected and no token is specified, or if chain is dominant
-          // If token is found, it's token-first mode.
-          // If chain is found and no token, it's chain-first mode.
-          if (effectiveChain && !token) {
-            setChainMode(true);
-            setMinTvl(DEFAULT_MIN_TVL);
-          } else {
-            setChainMode(false);
-          }
-          setShowFilters(true); // Always show filters after a search
-          setShowAutocomplete(false);
-          setHighlightedIndex(-1);
-
-          // search_success / search_abandonment (spec 018's own measurement
-          // plan) — this Enter-triggered NL parse is the code path all of
-          // this change's fixes live in, so it needs to be the thing that's
-          // actually measured, not just the pre-existing autocomplete/chip
-          // selection paths already wired below in handleChainSelect /
-          // handleTokenSelect.
-          if (token || effectiveChain || protocols.length > 0) {
-            // Let the effect above fire once it has the real count.
-            pendingNlSearchTrackRef.current = {
-              query,
-              selectedResult: token || effectiveChain || '',
-              context: {
-                selected_token: token || undefined,
-                selected_chain: effectiveChain || undefined,
-                input_method: 'nl_search',
-                chainMode: !!effectiveChain && !token,
-                language
-              }
-            };
-          } else {
-            Analytics.trackSearchAbandonment(query, 0, {
-              resultsCount: 0,
-              language
-            });
-          }
-
-          // Update URL immediately after parsing and setting state
-          // The useEffect that listens to state changes will then push the URL
-        } else if (currentView === 'pool-detail') {
-          // 247 world: submitting an empty query from pool view is a clear —
-          // return to the results view for the pre-filled context (spec 247
-          // search-as-nav; replaces the retired "← Back to Search" link).
-          handleSearchClearFromPoolView();
-        }
+        applyNlQuery(searchInput);
       }
-    } else if (showAutocomplete && autocompleteTokens.length > 0) {
+    } else if (!showAutocomplete && e.key === 'ArrowDown' && searchInput.trim().length > 0) {
+      e.preventDefault();
+      setShowAutocomplete(true);
+      setHighlightedIndex(0);
+    } else if (showAutocomplete && autocompleteItems.length > 0) {
       switch (e.key) {
         case 'ArrowDown':
           e.preventDefault();
-          setHighlightedIndex(prev => prev < autocompleteTokens.length - 1 ? prev + 1 : prev);
+          setHighlightedIndex(prev => prev < autocompleteItems.length - 1 ? prev + 1 : 0);
           break;
         case 'ArrowUp':
           e.preventDefault();
@@ -2836,6 +2369,9 @@ function App() {
           setHighlightedIndex(-1);
           break;
       }
+    } else if (e.key === 'Escape') {
+      setShowAutocomplete(false);
+      setHighlightedIndex(-1);
     }
   };
 
@@ -3046,8 +2582,8 @@ function App() {
 
   // Handle pool click to navigate to pool detail page
   var handlePoolClick = (pool, e, position = -1, surface) => {
-    e.preventDefault();
-    e.stopPropagation();
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
 
     // Simple pool view tracking
     urlDirectPoolViewFiredRef.current = pool.pool;
@@ -3125,12 +2661,15 @@ function App() {
   // this "leave pool view" step: drop the `pool` URL param (so the URL-sync
   // effect's `?pool=` guard doesn't hold back the new query's own updateUrl)
   // and reset detail state. No-op outside pool view.
-  var exitPoolViewForNewSearch = () => {
+  var exitPoolViewForNewSearch = (skipHistoryPush = false) => {
     if (currentView !== 'pool-detail') return;
-    var params = new URLSearchParams(window.location.search);
-    params.delete('pool');
-    var newUrl = params.toString() ? `${window.location.pathname}?${params.toString()}` : window.location.pathname;
-    window.history.pushState({}, '', newUrl);
+    if (!skipHistoryPush) {
+      var params = new URLSearchParams(window.location.search);
+      params.delete('pool');
+      var newUrl = params.toString() ? `${window.location.pathname}?${params.toString()}` : window.location.pathname;
+      window.history.pushState({}, '', newUrl);
+    }
+    setFilteredPools([]);
     setCurrentView('search');
     setDetailPool(null);
   };
@@ -3521,12 +3060,16 @@ function App() {
     }
   }, '✕'), React.createElement('button', {
     className: 'app-search-button',
-    onClick: () => {
-      if (searchInput.length > 0 && autocompleteTokens.length > 0) {
-        handleTokenSelect(autocompleteTokens[0]);
-      }
-    }
-  }, '🔍'))),
+    onClick: submitSearchFromButton
+  }, '🔍')), showAutocomplete && typeaheadModel.isOpen && autocompleteItems.length > 0 && window.SearchNL && window.SearchNL.renderTypeahead(React.createElement, typeaheadModel, {
+    id: 'app-header-search-listbox',
+    className: 'autocomplete-dropdown',
+    highlightedIndex,
+    onHighlight: setHighlightedIndex,
+    onSelect: applyTypeaheadItem,
+    copy: t('searchUi'),
+    isLoadingPools: loading && pools.length === 0
+  })),
   // Primary nav — the same four destinations as the landing header
   // (Search · Stocks · Methodology · API). 2026-10-24 "The Standard" decision: the
   // planner / card / stocks features stay live at their direct URLs but
@@ -4063,26 +3606,21 @@ function App() {
     autoFocus: true
   }),
   // Autocomplete Dropdown
-  showAutocomplete && autocompleteTokens.length > 0 && React.createElement('div', {
-    className: 'autocomplete-dropdown'
-  }, autocompleteTokens.map((token, index) => React.createElement('div', {
-    key: token,
-    className: `autocomplete-item ${index === highlightedIndex ? 'highlighted' : ''}`,
-    onMouseDown: e => {
-      e.preventDefault(); // Prevent input blur
-      handleTokenSelect(token);
-    }
-  }, token)))),
+  showAutocomplete && typeaheadModel.isOpen && autocompleteItems.length > 0 && window.SearchNL && window.SearchNL.renderTypeahead(React.createElement, typeaheadModel, {
+    id: 'app-search-listbox',
+    className: 'autocomplete-dropdown',
+    highlightedIndex,
+    onHighlight: setHighlightedIndex,
+    onSelect: applyTypeaheadItem,
+    copy: t('searchUi'),
+    isLoadingPools: loading && pools.length === 0
+  })),
   // Two-Button Interface - show when no token is selected and not in chain mode
   !selectedToken && !chainMode && React.createElement('div', {
     className: 'search-buttons'
   }, React.createElement('button', {
     className: `search-button token-search ${searchInput.length === 0 ? 'disabled' : ''}`,
-    onClick: () => {
-      if (searchInput.length > 0 && autocompleteTokens.length > 0) {
-        handleTokenSelect(autocompleteTokens[0]);
-      }
-    },
+    onClick: submitSearchFromButton,
     disabled: searchInput.length === 0
   },
   // 225 round 3c: text-only — emoji standing in for an icon

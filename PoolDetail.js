@@ -1456,7 +1456,8 @@ const LENDING_PROTOCOLS = [
   'aave', 'aave-v2', 'aave-v3', 'compound', 'compound-v2', 'compound-v3',
   'morpho', 'morpho-blue', 'spark', 'sparklend', 'maple', 'euler', 'radiant',
   'iron-bank', 'cream', 'benqi-lending', 'venus', 'tectonic', 'moonwell',
-  'strike', 'granary', 'pac-finance', 'dforce', 'annex', 'sky-lending'
+  'strike', 'granary', 'pac-finance', 'dforce', 'annex', 'sky-lending',
+  'kamino-lend', 'fluid-lending'
 ];
 
 const DEX_LP_PROTOCOLS = [

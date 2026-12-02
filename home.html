@@ -238,6 +238,11 @@
          before either mounts (the analytics bundles boot on DOMContentLoaded). -->
     <script defer src="lang-menu.js"></script>
 
+    <!-- Canonical NL search parser + live typeahead engine — shared by
+         landing.js and app.js (window.SearchNL). Static defer before landing.js
+         and before DOMContentLoaded boots the compiled analytics bundles. -->
+    <script defer src="search-nl.js"></script>
+
     <!-- Search-first landing script — mounts only when the router selects it. -->
     <script defer src="landing.js"></script>
 
