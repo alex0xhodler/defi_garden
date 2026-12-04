@@ -716,26 +716,6 @@
       "permanent": true
     },
     {
-      "source": "/pools/jpool-jsol-solana",
-      "destination": "/chains/solana",
-      "permanent": true
-    },
-    {
-      "source": "/ko/pools/jpool-jsol-solana",
-      "destination": "/ko/chains/solana",
-      "permanent": true
-    },
-    {
-      "source": "/pt/pools/jpool-jsol-solana",
-      "destination": "/pt/chains/solana",
-      "permanent": true
-    },
-    {
-      "source": "/es/pools/jpool-jsol-solana",
-      "destination": "/es/chains/solana",
-      "permanent": true
-    },
-    {
       "source": "/pools/justlend-v1-btc-tron",
       "destination": "/chains/tron",
       "permanent": true
@@ -916,6 +896,26 @@
       "permanent": true
     },
     {
+      "source": "/pools/morpho-blue-gtusdcp-ethereum",
+      "destination": "/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/morpho-blue-gtusdcp-ethereum",
+      "destination": "/ko/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/morpho-blue-gtusdcp-ethereum",
+      "destination": "/pt/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/morpho-blue-gtusdcp-ethereum",
+      "destination": "/es/chains/ethereum",
+      "permanent": true
+    },
+    {
       "source": "/pools/morpho-blue-kbtc-ethereum",
       "destination": "/chains/ethereum",
       "permanent": true
@@ -956,23 +956,23 @@
       "permanent": true
     },
     {
-      "source": "/pools/morpho-blue-sparkusdc-base",
-      "destination": "/chains/base",
+      "source": "/pools/morpho-blue-senpyusdpst-ethereum",
+      "destination": "/chains/ethereum",
       "permanent": true
     },
     {
-      "source": "/ko/pools/morpho-blue-sparkusdc-base",
-      "destination": "/ko/chains/base",
+      "source": "/ko/pools/morpho-blue-senpyusdpst-ethereum",
+      "destination": "/ko/chains/ethereum",
       "permanent": true
     },
     {
-      "source": "/pt/pools/morpho-blue-sparkusdc-base",
-      "destination": "/pt/chains/base",
+      "source": "/pt/pools/morpho-blue-senpyusdpst-ethereum",
+      "destination": "/pt/chains/ethereum",
       "permanent": true
     },
     {
-      "source": "/es/pools/morpho-blue-sparkusdc-base",
-      "destination": "/es/chains/base",
+      "source": "/es/pools/morpho-blue-senpyusdpst-ethereum",
+      "destination": "/es/chains/ethereum",
       "permanent": true
     },
     {
