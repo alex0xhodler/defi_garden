@@ -4,23 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DeFi Yield &amp; Earn Explained: What It Means, How It Works, and Risk Rails (2026 Guide)</title>
-    <meta name="description" content="What does DeFi yield mean? Learn how DeFi earning works 
-— lending spreads, AMM fees, staking, APY vs APR 
-— with $100K TVL trust rails and a plain-English risk matrix. Education, not advice.">
+    <meta name="description" content="What does DeFi yield mean? How DeFi earn works — lending spreads, AMM fees, staking, APY vs APR — plus whether you can always withdraw: utilization, the Sky stUSDS freeze case study, and a five-class risk matrix. Education, not advice.">
     <link rel="canonical" href="https://www.defi.garden/guide/defi-yield-rates-explained">
     <link rel="alternate" type="text/markdown" href="https://www.defi.garden/guide/defi-yield-rates-explained.md">
     <meta property="og:type" content="article">
     <meta property="og:title" content="DeFi Yield &amp; Earn Explained: What It Means, How It Works, and Risk Rails (2026 Guide)">
-    <meta property="og:description" content="What does DeFi yield mean? Learn how DeFi earning works 
-— lending spreads, AMM fees, staking, APY vs APR 
-— with $100K TVL trust rails and a plain-English risk matrix. Education, not advice.">
+    <meta property="og:description" content="What does DeFi yield mean? How DeFi earn works — lending spreads, AMM fees, staking, APY vs APR — plus whether you can always withdraw: utilization, the Sky stUSDS freeze case study, and a five-class risk matrix. Education, not advice.">
     <meta property="og:url" content="https://www.defi.garden/guide/defi-yield-rates-explained">
     <meta property="og:image" content="https://www.defi.garden/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="DeFi Yield &amp; Earn Explained: What It Means, How It Works, and Risk Rails (2026 Guide)">
-    <meta name="twitter:description" content="What does DeFi yield mean? Learn how DeFi earning works 
-— lending spreads, AMM fees, staking, APY vs APR 
-— with $100K TVL trust rails and a plain-English risk matrix. Education, not advice.">
+    <meta name="twitter:description" content="What does DeFi yield mean? How DeFi earn works — lending spreads, AMM fees, staking, APY vs APR — plus whether you can always withdraw: utilization, the Sky stUSDS freeze case study, and a five-class risk matrix. Education, not advice.">
     <meta name="twitter:image" content="https://www.defi.garden/og-image.png">
     <meta name="robots" content="index,follow">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🌱</text></svg>">
@@ -32,9 +26,9 @@
       "@context": "https://schema.org",
       "@type": "Article",
       "headline": "DeFi Yield & Earn Explained: What It Means, How It Works, and Risk Rails (2026 Guide)",
-      "description": "What does DeFi yield mean? Learn how DeFi earning works — lending spreads, AMM fees, staking, APY vs APR — with $100K TVL trust rails and a plain-English risk matrix. Education, not advice.",
+      "description": "What does DeFi yield mean? How DeFi earn works — lending spreads, AMM fees, staking, APY vs APR — plus whether you can always withdraw: utilization, the Sky stUSDS freeze case study, and a five-class risk matrix. Education, not advice.",
       "datePublished": "2026-09-09",
-      "dateModified": "2026-09-09",
+      "dateModified": "2026-12-01",
       "author": {
         "@type": "Organization",
         "name": "DeFi Garden",
@@ -62,34 +56,50 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "What does DeFi yield mean?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "DeFi yield is the return you earn by depositing cryptocurrency into decentralized smart-contract protocols. Instead of a bank paying interest from its balance sheet, the yield comes directly from on-chain activity: borrower interest payments, trading fees from automated market makers, blockchain staking rewards, or temporary protocol incentives. The rate is usually expressed as APY (Annual Percentage Yield), which includes the effect of compounding."
-          }
-        },
-        {
-          "@type": "Question",
           "name": "How does DeFi earning work?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "You deposit tokens into a pool run by a smart contract. The protocol puts that capital to work \u2014 lending it to borrowers, providing liquidity for traders, or staking it to validate a blockchain. The economic activity generates fees or rewards, and your share is proportional to your deposit. Earnings accrue automatically; most protocols let you withdraw at any time."
+            "text": "You deposit tokens into a pool run by a smart contract; the protocol lends the capital to borrowers, supplies it as trading liquidity, or stakes it to validate a blockchain, and fees and rewards flow back to depositors proportionally. Exit conditions differ by mechanism — lending pools return only the cash not currently borrowed."
           }
         },
         {
           "@type": "Question",
-          "name": "What is crypto yield?",
+          "name": "Is DeFi lending safe?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Crypto yield is any return earned on cryptocurrency holdings. In DeFi, this typically comes from four sources: lending spreads (interest from borrowers), AMM trading fees (from decentralized exchange swaps), liquid staking rewards (from validating proof-of-stake blockchains), and protocol incentive emissions (temporary governance token rewards to attract liquidity)."
+            "text": "No DeFi balance carries deposit insurance, and all decentralized yields carry risk: smart contract, oracle, depeg, liquidation and divergence loss, and withdrawal gating. Safety is underwritten per pool — TVL floor, rate sanity, and exit conditions — not per protocol."
           }
         },
         {
           "@type": "Question",
-          "name": "Is DeFi yield safe?",
+          "name": "Can you withdraw from DeFi lending at any time?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "All DeFi yields carry risk. Unlike bank deposits, they are not insured by the FDIC or any government. Key risks include smart-contract bugs, oracle manipulation, stablecoin depegs, and impermanent loss in liquidity pools. DeFi Garden applies trust rails ($100K TVL minimum, 1,000% APY anomaly cap) to filter out the riskiest pools, but these are listing thresholds, not safety guarantees. This is education, not financial advice."
+            "text": "Only up to the pool's unborrowed cash. Withdrawals are conditioned on utilization; when nearly all deposits are borrowed, on-demand withdrawals fall to zero until borrowers repay or new deposits arrive. In November 2026, Sky Protocol's stUSDS pool held roughly $159M and showed $0 available for more than two weeks."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a DeFi withdrawal freeze?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An exit-liquidity failure: a lending pool near 100% utilization cannot honor redemptions from idle cash, so withdrawals pause while balances stay intact. Freezes resolve through borrower repayments, new deposits, or governance action — in the Sky case, a roughly $103M SKY sale repaid concentrated founder-linked debt on November 30, 2026."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens when a lending pool hits 100% utilization?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On-demand withdrawals stop; the deposit rate spikes as the pool prices depositors' illiquidity; repayments become the only liquidity source and are often captured by bots within seconds; secondary-market exits trade at a discount. Principal is locked, not lost, until liquidity returns."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is realistic DeFi yield?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For stablecoins in large, trust-rail-clearing pools, mid single digits: the median APY across 5,232 rail-clearing pools was 4.5% as of November 15, 2026, and DefiLlama measured a 4.07% median 30-day base APY across large stablecoin pools on November 12, 2026. Double-digit base rates on stablecoins usually price stress, not quality."
           }
         }
       ]
@@ -184,6 +194,96 @@
       }
       .guide-formula code {
         font-family: inherit;
+      }
+      .guide-exit-line {
+        font-size: 0.9rem;
+        color: var(--ui-text-secondary);
+        margin: 0 0 16px;
+        padding: 10px 14px;
+        border-left: 2px solid var(--ui-accent-border, var(--ui-accent));
+        background: var(--ui-surface);
+        border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0;
+      }
+      .guide-exit-line strong {
+        color: var(--ui-text);
+      }
+      .guide-incident {
+        background: var(--ui-surface);
+        border: 1px solid var(--ui-border);
+        border-radius: var(--ui-radius-md);
+        padding: 16px 20px;
+        margin: 16px 0 20px;
+        font-size: 0.92rem;
+        color: var(--ui-text-secondary);
+      }
+      .guide-incident strong {
+        color: var(--ui-text);
+      }
+      .guide-timeline {
+        margin: 0 0 16px;
+        padding-left: 22px;
+      }
+      .guide-timeline li {
+        margin-bottom: 12px;
+      }
+      .guide-timeline strong {
+        color: var(--ui-text);
+      }
+      .guide-mechanisms {
+        margin: 0 0 16px;
+        padding-left: 22px;
+      }
+      .guide-mechanisms li {
+        margin-bottom: 8px;
+      }
+      .guide-redflags {
+        margin: 0 0 16px;
+        padding-left: 24px;
+      }
+      .guide-redflags li {
+        margin-bottom: 14px;
+      }
+      .guide-redflags strong {
+        color: var(--ui-text);
+      }
+      .guide-snapshot {
+        margin: 0 0 16px;
+        padding-left: 22px;
+      }
+      .guide-snapshot li {
+        margin-bottom: 10px;
+      }
+      .guide-sources {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 24px;
+        font-size: 0.85rem;
+        color: var(--ui-text-secondary);
+      }
+      .guide-sources li {
+        margin-bottom: 8px;
+        padding-left: 20px;
+        position: relative;
+        line-height: 1.55;
+      }
+      .guide-sources li::before {
+        content: "·";
+        position: absolute;
+        left: 4px;
+        color: var(--ui-accent);
+        font-weight: 700;
+      }
+      .guide-sources a {
+        color: var(--ui-accent);
+        text-decoration: none;
+      }
+      .guide-sources a:hover {
+        text-decoration: underline;
+      }
+      .guide-sources a:focus-visible {
+        outline: none;
+        box-shadow: var(--ui-focus-ring);
+        border-radius: var(--ui-radius-sm);
       }
       .guide-matrix {
         display: grid;
@@ -288,28 +388,35 @@
 
     <main class="guide-wrap">
         <h1>DeFi Yield &amp; Earn Explained: What It Means, How It Works, and Risk Rails</h1>
-        <p class="guide-byline">DeFi Garden Research Team · Methodology verified against live DefiLlama data · Last reviewed: October 4, 2026 · Education, not financial advice.</p>
+        <p class="guide-byline">DeFi Garden Research Team · Methodology verified against live DefiLlama data · Last reviewed: December 1, 2026 · Education, not financial advice.</p>
 
         <h2>What Does DeFi Yield Mean? A Plain-English Definition</h2>
         <p class="guide-lede"><strong>DeFi yield</strong> (also called <strong>DeFi earning</strong> or <strong>crypto yield</strong>) is the return you earn by depositing cryptocurrency into decentralized smart-contract protocols. Instead of a bank paying interest from its balance sheet, the yield comes directly from on-chain economic activity: borrowers paying interest, traders paying swap fees, or blockchains paying validators. The rate is expressed as APY (Annual Percentage Yield) and fluctuates continuously based on supply, demand, and market conditions.</p>
+        <p>Two questions belong next to that definition, not pages later: who pays this yield, and what has to happen for you to get your principal back. Every source of yield answers both differently — and the second answer is where otherwise-similar products diverge. This guide keeps the math first and the exit conditions beside it, because a rate you cannot exit on is not a savings plan.</p>
 
         <h2>How Does DeFi Earning Work?</h2>
-        <p>You deposit tokens into a pool run by a smart contract. The protocol puts that capital to work — lending it to borrowers, providing liquidity for traders, or staking it to validate a blockchain. Fees and rewards generated by this activity flow back to depositors proportionally. Most protocols allow withdrawal at any time, though rates can change by the minute.</p>
+        <p>You deposit tokens into a pool run by a smart contract. The protocol puts that capital to work — lending it to borrowers, providing liquidity for traders, or staking it to validate a blockchain. Fees and rewards generated by this activity flow back to depositors proportionally. Rates can change by the minute, and so can the ease of getting out.</p>
+        <p>Withdrawals are conditional, not guaranteed. A lending pool can only return capital that is not currently borrowed; when nearly all deposits are lent out, withdrawals pause until borrowers repay or new deposits arrive. Liquidity pools pay out from pool depth, and staked positions often move through unbonding queues. In calm markets these conditions rarely bite — but in November 2026 a blue-chip lending pool spent more than two weeks with roughly $0 available to withdraw, which is why this guide treats exit conditions as core material rather than fine print (see <a href="#withdrawal-freezes">Utilization and Withdrawal Freezes</a> below).</p>
 
         <h2>The Four Primary Sources of DeFi Yield</h2>
-        <p>Every yield-generating opportunity across decentralized finance derives its return from one or more of four underlying economic mechanisms. Understanding which mechanism powers a given pool is essential for distinguishing sustainable organic cash flows from transient promotional subsidies.</p>
+        <p>Every yield-generating opportunity across decentralized finance derives its return from one or more of four underlying economic mechanisms. Understanding which mechanism powers a given pool is essential for distinguishing sustainable organic cash flows from transient promotional subsidies. For each source, ask the same two questions: who pays this yield, and what has to happen for your principal to come back.</p>
 
         <h3>1. Lending and Borrowing Spreads</h3>
         <p>Decentralized money markets, such as Aave, Compound, and Morpho, allow depositors to pool capital that borrowers draw against by posting over-collateralized crypto assets. The interest paid by borrowers flows directly to depositors, minus a small protocol reserve factor fee. Supply and borrow rates adjust dynamically based on the utilization rate: as borrowing demand approaches total supplied liquidity, rates escalate sharply to encourage repayments and attract additional deposits.</p>
+        <p class="guide-exit-line"><strong>Who pays:</strong> borrowers. <strong>Exit condition:</strong> you are repaid from the cash not currently lent out.</p>
+        <p>The mechanism that escalates your supply rate is the same one that narrows your exit. High utilization means most deposits are borrowed, so the unborrowed buffer — the only cash withdrawals can be paid from — is thinnest exactly when the advertised rate peaks. As the Deploy documentation puts it: "High utilization is simultaneously your best rate and your thinnest exit. You are paid most precisely when leaving is hardest." Sky Protocol's stUSDS vault carried this to its conclusion in November 2026 — the case study below shows what it looks like inside a roughly $159M pool.</p>
 
         <h3>2. Automated Market Maker (AMM) Trading Fees</h3>
         <p>Decentralized exchanges, including Uniswap, Curve, and Aerodrome, replace traditional order books with liquidity pools governed by mathematical market-making invariants. Liquidity providers deposit pairs of tokens into these smart contracts, enabling peer-to-contract swaps. In return, the protocol allocates a transaction fee on every swap to liquidity providers in proportion to their share of active pool depth. These fee revenues fluctuate with transaction volume and market volatility.</p>
+        <p class="guide-exit-line"><strong>Who pays:</strong> traders, on every swap. <strong>Exit condition:</strong> you withdraw your share of the pool's reserves — fast in deep, balanced pools, but your withdrawal itself moves prices when depth is thin.</p>
 
         <h3>3. Liquid Staking and Network Validation Rewards</h3>
         <p>Proof-of-stake blockchains, such as Ethereum, Solana, and Avalanche, secure their ledgers by requiring validators to bond native tokens. In exchange for proposing and attesting to valid blocks, validators receive native consensus rewards alongside priority transaction fees. Liquid staking protocols, such as Lido, Rocket Pool, and Jito, pool user deposits to run validator infrastructure, minting liquid staking derivatives that accrue staking rewards automatically while remaining transferable across secondary markets.</p>
+        <p class="guide-exit-line"><strong>Who pays:</strong> the network, through consensus rewards and priority fees. <strong>Exit condition:</strong> unstaking through a queue measured in days, or selling the liquid staking token at whatever the secondary market pays at that moment.</p>
 
         <h3>4. Protocol Incentives and Liquidity Mining</h3>
         <p>Emerging protocols frequently disburse native governance or promotional reward tokens to bootstrap initial liquidity and deepen market depth. In decentralized analytics architectures, these emissions appear as reward yield alongside base organic yield. Because incentive tokens are subject to open-market price swings and programmatic emission tapers, reward yields are fundamentally transient and decay as total deposits expand or incentive programs conclude.</p>
+        <p class="guide-exit-line"><strong>Who pays:</strong> the protocol's treasury and future tokenholders. <strong>Exit condition:</strong> whatever the underlying venue allows — the incentive layer adds yield without adding exit liquidity.</p>
 
         <h2>APY vs. APR: Compounding Mechanics in Practice</h2>
         <p>A fundamental source of confusion in decentralized finance is the distinction between Annual Percentage Rate (APR) and Annual Percentage Yield (APY). APR measures the simple annualized interest rate generated without accounting for the reinvestment of earned returns. In contrast, APY incorporates the effect of periodic compounding, measuring the total annualized return achieved when earnings are continuously or periodically redeposited into the principal balance.</p>
@@ -319,8 +426,61 @@
         <p>When evaluating long-term recurring savings, compounding operates across both accumulated yield and recurring new contributions. DeFi Garden's Garden Planner models recurring savings on an annuity-due basis, reflecting deposits made at the beginning of each monthly period according to the standard future value formula:</p>
         <div class="guide-formula"><code>FV = P × [((1 + r)^n - 1) / r] × (1 + r)</code></div>
         <p>where <code>P</code> is the recurring monthly deposit amount, <code>r</code> is the monthly periodic rate derived from annual yield (<code>r = APY / 12</code>), and <code>n</code> is the total number of monthly contribution periods (<code>n = years × 12</code>). Because live decentralized yields fluctuate continuously, projected outcomes serve as illustrative models rather than static guarantees.</p>
+        <p>Sanity checks belong beside the math, not after it. DeFi Garden applies two rails to every pool it lists or plans against — a $100,000 minimum TVL floor and a 1,000% APY anomaly ceiling (<a href="#trust-rails">Why Trust Rails Matter</a>, below) — because a compounding formula is only as honest as the number fed into it. Treat a sudden rate jump as information rather than a windfall: in a lending market, a spiking supply rate usually means the pool is paying for its own stress, pricing depositors' illiquidity — the subject of the next section.</p>
 
-        <h2>Why Trust Rails Matter: TVL Floors and Anomaly Caps</h2>
+        <h2 id="withdrawal-freezes">Can You Always Withdraw From DeFi Lending? Utilization and Withdrawal Freezes</h2>
+
+        <h3>What utilization means for your exit</h3>
+        <p>Utilization is the share of a lending pool's deposits that is currently borrowed:</p>
+        <div class="guide-formula"><code>utilization = total borrowed / total deposited</code></div>
+        <p>Withdrawals are paid only from the unborrowed remainder. If a fifth of the pool is borrowed, four-fifths can leave on demand. At 100% utilization, the on-demand balance is zero: the vault's <code>maxWithdraw</code> function returns nothing, and depositors wait for borrowers to repay, for new deposits to arrive, or for governance to intervene. Many ERC-4626-style vaults have no withdrawal queue — exits are first-come-first-served at the contract level — and repayments can be captured by arbitrage bots within seconds, before human depositors can act.</p>
+        <p>A spiking deposit rate is the pool pricing your illiquidity. The highest rates and the hardest exits arrive together, because the rate is compensation for a shrinking probability of leaving. An exit gated this way is an exit-liquidity failure, which is different from a solvency failure: a solvency failure loses principal; an exit-liquidity failure suspends access to it. The Sky Protocol case below was the second kind — no depositor principal was lost, and for seventeen days most depositors could not withdraw a dollar.</p>
+
+        <h3>Case study: Sky Protocol stUSDS withdrawal freeze (November 2026)</h3>
+
+        <!-- INCIDENT-BOX: sky-stusds-withdrawal-freeze | incident-window: 2026-11-13..2026-11-30 | fact-checked: 2026-12-01 | re-verify-if-older-than: 2027-06-01 -->
+
+        <div class="guide-incident">
+            <p><strong>Status as of December 1, 2026 — resolved.</strong> Withdrawals resumed on November 30 after concentrated debt was repaid: depositors withdrew 54.09M USDS in the first day, and an independent on-chain read at block 26,537,844 (December 1, 21:06 UTC) showed roughly $122M withdrawable against about $89.9M of outstanding debt — utilization back near 42%. This box is a factual record of a resolved incident; re-verify the status line before relying on it after mid-2027.</p>
+        </div>
+
+        <p>Sky Protocol (formerly MakerDAO) operates stUSDS, an opt-in lending vault: depositors supply the USDS stablecoin and receive stUSDS as a receipt, and the vault lends those USDS out against SKY collateral. It is a lending product — not the stablecoin, and not the savings token.</p>
+
+        <p>How the freeze unfolded:</p>
+        <ul class="guide-timeline">
+            <li><strong>November 10, 2026</strong> — daily withdrawals of about $14.2M drained the vault's available liquidity (Cointelegraph).</li>
+            <li><strong>November 13, 2026</strong> — the 24-hour average utilization crossed 99.98% and stayed there (BA Labs, on Sky's governance forum). stUSDS redemptions were effectively impossible for the next 17 days.</li>
+            <li><strong>November 19–23, 2026</strong> — the deposit rate rose from 24.74% to its 49.74% cap, yet no meaningful repayments followed (Sky governance forum; Four Pillars Research). On-chain, a call to the vault's <code>maxWithdraw</code> returned zero. Protos reported the market at 100% utilization with liquidations paused.</li>
+            <li><strong>November 23, 2026</strong> — the public dashboard showed $0 available against 99.99% utilization of the roughly $159M pool (The Block). Roughly 47–48% of the pool's borrowing was linked to co-founder Rune Christensen (Bitquery; CoinDesk), who accepted responsibility publicly.</li>
+            <li><strong>November 26, 2026</strong> — the pool held $158.48M in assets with $3,270 available for withdrawals (Cointelegraph, citing Spark data).</li>
+            <li><strong>November 30, 2026</strong> — a Galaxy Digital-led group bought about 3.227B SKY — roughly 14% of Sky's supply — for about $103M at a roughly 35% discount (the SKY is locked until August 31, 2027). About $69.4M repaid the founder-linked debt; Sky zeroed the pool's debt ceiling, closing new borrowing (CoinDesk; Cointelegraph; The Defiant). Withdrawals resumed the same day.</li>
+        </ul>
+
+        <p>What stayed intact: the USDS stablecoin itself was never gated — its Peg Stability Module processed more than $2B of 1:1 redemptions on November 19 alone — and the sUSDS savings token was unaffected (Four Pillars Research; Coindaro). Sky's total value locked stood near $3.2B, down about 40% since the start of November 2026 (Cointelegraph). No depositor principal has been lost to date.</p>
+
+        <p>Why it froze — three mechanisms compounding:</p>
+        <ol class="guide-mechanisms">
+            <li><strong>Utilization at ~100% left no idle cash</strong> to pay withdrawals from.</li>
+            <li><strong>Liquidations were off.</strong> Automatic liquidations on the SKY collateral had been disabled by governance since September 2025, so nothing forced over-leveraged borrowers to repay; the 25-point rate rise produced no repayments on its own.</li>
+            <li><strong>Borrower concentration.</strong> With roughly 47–48% of the book linked to one founder-controlled entity, recovery depended on that entity's liquidity and goodwill rather than on market mechanics.</li>
+        </ol>
+
+        <p>A note for searchers arriving on "stUSDS withdrawals frozen": the three tokens are different things. USDS is the stablecoin (redeemable 1:1 through the Peg Stability Module throughout); sUSDS is the savings token (unaffected); stUSDS is the lending receipt — the only gated token of the three.</p>
+
+        <h3>Red flags before you deposit</h3>
+        <p>The checklist below is adapted from post-incident risk research on the freeze; it generalizes to any lending product:</p>
+        <ol class="guide-redflags">
+            <li><strong>Read the exit before the yield.</strong> Find out whether the product redeems on demand from idle cash or only as borrowers repay. A token labeled "staked" or "risk capital" is usually a loan book, and its exit door is only as wide as the cash not lent out.</li>
+            <li><strong>Watch utilization, not just APY.</strong> A pool near 100% utilization has nothing to redeem with — and that is exactly when the advertised rate spikes. Treat a jump from about 6% to above 50% in weeks (as at Sky, November 2026) as a warning, never as a buying signal.</li>
+            <li><strong>Confirm liquidations are actually on.</strong> Liquidations force repayment under stress. Check that they are live, permissionless, and not a parameter a council can switch off — in the Sky case they had been off for more than a year.</li>
+            <li><strong>Check borrower concentration and insider borrowing.</strong> If one entity — especially an insider — holds a large share of the loan book, recovery depends on that entity's liquidity and goodwill. Look for concentration caps and disclosed insider positions; their absence is the red flag.</li>
+            <li><strong>Value the collateral both ways.</strong> Compare the protocol's valuation price with the market price; oracle caps can make the difference material. Governance-token collateral ties the pool to the protocol's own token price.</li>
+            <li><strong>Map who can gate your exit.</strong> Identify every multisig, council, or keeper that can change withdrawal-relevant parameters — debt ceilings, deposit caps, rates — and how fast they can act.</li>
+            <li><strong>Size the secondary exit.</strong> If the front door closes, your only exit may be selling the receipt token on a thin secondary market. During the freeze (November 2026), $1,000 exits on Curve cost about 8% and $100,000 exits about 21%, with no queue to fall back on.</li>
+        </ol>
+        <p>The mechanic is not unique to Sky. Aave, Morpho, and Spark also cap withdrawals by pool utilization; what differed at Sky was the missing enforcement — Aave's permissionless liquidations kept the rate-to-repayment link working when a large founder position was over-levered there. Composability spreads the gate: Morpho accepted stUSDS as collateral (about $13.64M of it), and a liquidator receiving stUSDS could only redeem up to <code>maxWithdraw</code>. Any venue listing a yield token inherits that token's withdrawal gate. In Four Pillars' summary, the critical question is "not simply whether assets are sufficiently collateralized, but whether those assets can actually be recovered and converted into liquidity when depositors need to withdraw their funds."</p>
+
+        <h2 id="trust-rails">Why Trust Rails Matter: TVL Floors and Anomaly Caps</h2>
         <p>Unfiltered decentralized finance data feeds encompass thousands of unvetted smart contracts, dormant liquidity pools, and manipulated markets. Without rigorous safety filters, search interfaces and automated agents can inadvertently recommend deceptive or illiquid pools. DeFi Garden implements three mandatory trust rails across all views and planning algorithms:</p>
 
         <h3>The $100K TVL Minimum Liquidity Floor</h3>
@@ -332,8 +492,10 @@
         <h3>Verified Aggregation via DefiLlama</h3>
         <p>Rather than relying on proprietary or protocol-sponsored telemetry, all pool metrics are ingested directly from DefiLlama's open indexers. DefiLlama aggregates multi-chain data across hundreds of decentralized protocols, ensuring objective, transparent, and auditable data coverage.</p>
 
-        <h2>The DeFi Risk Matrix</h2>
-        <p>All decentralized yields carry risk. Unlike traditional banking instruments, decentralized finance balances are not insured by the FDIC, SIPC, or any sovereign regulatory framework. Depositors face four primary categories of risk:</p>
+        <p>The rails disqualify noise; the DeFi Score grades what survives. DeFi Garden's DeFi Score (0–100) evaluates each pool across four pillars — yield stability, sustainability, capital stickiness, and exit liquidity — each reported as a High / Medium / Low tier. The fourth pillar is the stUSDS lesson stated as a metric: how hard would it actually be to get out of this pool? The score is a yield-quality model, not a smart-contract audit, and it does not replace the checklist above. See the <a href="https://www.defi.garden/methodology">methodology</a> and the <a href="https://www.defi.garden/pools">scored pools directory</a>.</p>
+
+        <h2>Is DeFi Lending Safe? The DeFi Risk Matrix</h2>
+        <p>All decentralized yields carry risk. Unlike traditional banking instruments, decentralized finance balances are not insured by the FDIC, SIPC, or any sovereign regulatory framework. Depositors face five primary categories of risk:</p>
 
         <div class="guide-matrix">
             <div class="guide-risk-item">
@@ -352,18 +514,70 @@
                 <h4>4. Liquidation and Divergence Loss Risk</h4>
                 <p>Borrowers depositing volatile collateral risk automated liquidation if market prices drop below protocol loan-to-value thresholds, incurring liquidation penalty fees. Similarly, liquidity providers in automated market maker pools face divergence loss (impermanent loss) when the relative prices of paired tokens diverge from their deposit ratios.</p>
             </div>
+            <div class="guide-risk-item">
+                <h4>5. Withdrawal Gating and Exit-Liquidity Risk</h4>
+                <p>A lending pool can only return the capital that is not currently borrowed. When utilization approaches 100%, withdrawals stop until borrowers repay, new deposits arrive, or governance intervenes — balances remain intact while access to them is suspended. This risk class does not appear in the APY number: in the Sky case study above, the deposit rate sat near its cap on the same days the pool showed $0 available. Check utilization and the red-flag list before treating a lending pool as a savings account.</p>
+            </div>
         </div>
 
-        <h2>Modeling Savings and Exploring Verified Markets</h2>
+        <h2>What Realistic DeFi Savings Projections Look Like</h2>
         <p>Navigating decentralized finance effectively requires separating speculative trading from disciplined, goal-oriented savings. By filtering live on-chain yields through verified liquidity floors and mathematical anomaly limits, savers can model realistic financial projections without exposing capital to low-liquidity traps.</p>
-        <p>To evaluate how live, trust-filtered DeFi rates apply to long-term personal goals or recurring monthly expenses, explore these foundational tools:</p>
+        <p>What "realistic" measured on recent dates — snapshots with dates, not promises:</p>
+        <ul class="guide-snapshot">
+            <li>The median APY across the 5,232 pools clearing DeFi Garden's published rails (TVL ≥ $100K, APY ≤ 1000%) was 4.5% as of November 15, 2026.</li>
+            <li>DefiLlama Research (November 12, 2026) measured a median 30-day base APY of 4.07% across 98 stablecoin pools of at least $50M, while a 3-month US Treasury bill paid 4.17% — the largest lending pools paid roughly the T-bill rate plus 0.1 to 2.3 percentage points.</li>
+            <li>Independent tracking puts typical stablecoin lending in the 3.5–5% range (doesitpay.org, sampled December 1, 2026).</li>
+        </ul>
+        <p>Read together: realistic stablecoin yield sits in the mid single digits, near cash-equivalent benchmarks — not in the four-digit rates of anomaly pools, and not in the double-digit rates of stressed pools paying for their own illiquidity. The 49.74% rate cap during the Sky freeze (November 2026) was a distress signal, not an opportunity.</p>
 
+        <p>To plan with live, trust-filtered rates:</p>
         <ul class="guide-links">
-            <li><a href="/plan.html">DeFi Savings Calculator</a> — Model compound savings growth, project goal completion timelines, and compute your subscription forever number using live, trust-filtered DefiLlama pool rates.</li>
-            <li><a href="/tokens/usdc">USDC DeFi Yield Rates</a> — Inspect live, verified USDC lending and liquidity pools across multiple blockchains, filtered by the $100K TVL floor and anomaly limits.</li>
+            <li><a href="/plan.html">Garden Planner</a> — model compound growth toward long-horizon goals (GROWTH), time-to-goal for a specific purchase (TARGET), or your subscription forever number (SUBSCRIPTION): the capital whose yield alone covers a recurring bill, computed as annual bill ÷ blended rate. The planner blends a small, temperament-filtered selection of pools — by default stablecoin lending and staking only — so a plan's rate differs from the market-wide median above.</li>
+            <li><a href="/?token=USDC">USDC yield rates</a> — live, verified USDC lending and liquidity pools across multiple blockchains, filtered by the $100K TVL floor and anomaly limits.</li>
         </ul>
 
-        <p class="guide-disclaimer">Notice: This guide is published strictly for educational and informational purposes and does not constitute financial, investment, legal, or tax advice. Cryptocurrency assets and decentralized finance protocols carry significant risk of financial loss. Historical yields and mathematical models do not guarantee future performance.</p>
+        <p>One planning rule ties this guide together: a projection assumes you can rebalance — move capital when the plan needs it. A gated exit breaks that assumption, which is why exit liquidity belongs next to yield in every savings decision.</p>
+
+        <h2>Frequently Asked Questions</h2>
+
+        <h3>How does DeFi earning work?</h3>
+        <p>You deposit tokens into a pool run by a smart contract; the protocol lends the capital to borrowers, supplies it as trading liquidity, or stakes it to validate a blockchain, and fees and rewards flow back to depositors proportionally. Exit conditions differ by mechanism — lending pools return only the cash not currently borrowed.</p>
+
+        <h3>Is DeFi lending safe?</h3>
+        <p>No DeFi balance carries deposit insurance (FDIC or SIPC), and all decentralized yields carry risk. The DeFi Risk Matrix above breaks the exposure into five classes — smart contract, oracle, depeg, liquidation and divergence loss, and withdrawal gating. Safety is underwritten per pool, not per protocol: TVL floor, rate sanity, and exit conditions.</p>
+
+        <h3>Can you withdraw from DeFi lending at any time?</h3>
+        <p>Only up to the pool's unborrowed cash. Withdrawals are conditioned on utilization: when nearly all deposits are borrowed, on-demand withdrawals fall to zero until borrowers repay or new deposits arrive. In November 2026, Sky Protocol's stUSDS pool held roughly $159M and still paid out $0 on demand for more than two weeks.</p>
+
+        <h3>What is a DeFi withdrawal freeze?</h3>
+        <p>An exit-liquidity failure. A lending pool near 100% utilization cannot honor redemptions from idle cash, so withdrawals pause while balances stay intact. Freezes resolve through borrower repayments, new deposits, or governance action — in the Sky case, a roughly $103M SKY sale repaid concentrated founder-linked debt on November 30, 2026.</p>
+
+        <h3>What happens when a lending pool hits 100% utilization?</h3>
+        <p>On-demand withdrawals stop; the deposit rate spikes (the pool pricing illiquidity and recruiting cash); repayments become the only liquidity source and are often captured by bots within seconds; secondary-market exits trade at a discount. Principal is locked, not lost, until liquidity returns.</p>
+
+        <h3>What is realistic DeFi yield?</h3>
+        <p>For stablecoins in large, rail-clearing pools: mid single digits. The median APY across 5,232 rail-clearing pools was 4.5% as of November 15, 2026, and DefiLlama measured a 4.07% median 30-day base APY across large stablecoin pools on November 12, 2026. Double-digit base rates on stablecoins usually price stress, not quality.</p>
+
+        <h2>Sources for the Sky Protocol case study and rate snapshots</h2>
+        <ul class="guide-sources">
+            <li>CoinDesk — Galaxy Digital leads $103 million SKY deal to help unfreeze Sky's stUSDS lending pool (Nov 30, 2026): <a href="https://www.coindesk.com/business/2026/11/30/galaxy-digital-leads-usd103-million-deal-to-help-unfreeze-sky-s-stusds-lending-pool">coindesk.com</a></li>
+            <li>Cointelegraph — Galaxy leads $103M Sky token deal to repay Sky co-founder's debt (Nov 30, 2026): <a href="https://cointelegraph.com/news/galaxy-leads-103m-sky-token-deal-to-repay-sky-co-founders-debt">cointelegraph.com</a></li>
+            <li>Cointelegraph — Sky proposes emergency vote on $25M transfer amid liquidity stress (Nov 26, 2026): <a href="https://cointelegraph.com/news/sky-emergency-vote-25m-transfer-stusds-liquidity-stress">cointelegraph.com</a></li>
+            <li>The Block — Sky cofounder weighs SKY sale to repay $77 million as stUSDS pool runs dry (Nov 23, 2026): <a href="https://www.theblock.co/news/defi/2026-11-23-sky-cofounder-weighs-sky-sale-repay-77-million-stusds-pool-runs-dry-445373">theblock.co</a></li>
+            <li>Protos — Sky founder's debt leaves $160M stUSDS deposits trapped (Nov 2026): <a href="https://protos.com/sky-founders-debt-leaves-160m-stusds-deposits-trapped/">protos.com</a></li>
+            <li>Unchained — Sky cofounder says his $77M debt is part of why depositors can't withdraw (Nov 30, 2026): <a href="https://unchainedcrypto.com/sky-cofounder-says-his-own-77-million-debt-is-part-of-why-depositors-cant-withdraw/">unchainedcrypto.com</a></li>
+            <li>The Defiant — Sky halts new stUSDS borrowing to preserve withdrawals (Dec 1, 2026): <a href="https://thedefiant.io/news/defi/sky-halts-new-stusds-borrowing-to-preserve-withdrawals">thedefiant.io</a></li>
+            <li>CryptoSlate — Sky depositors withdraw 54 million USDS as debt repayments add liquidity (Dec 1, 2026): <a href="https://cryptoslate.com/sky-depositors-withdraw-54-million-usds-as-debt-repayments-add-liquidity/">cryptoslate.com</a></li>
+            <li>CryptoTicker — stUSDS withdrawals frozen: a Sky/USDS explainer (Nov 2026): <a href="https://cryptoticker.io/en/stusds-withdrawals-frozen-sky-usds/">cryptoticker.io</a></li>
+            <li>Bitcoin.com — Sky proposes $25M liquidity lifeline for stranded stUSDS depositors (Nov 26, 2026): <a href="https://news.bitcoin.com/defi/defi-giant-sky-proposes-25m-liquidity-lifeline-for-stranded-stusds-depositors/">news.bitcoin.com</a></li>
+            <li>Sky governance forum — stUSDS keeper meta-parameters configuration thread (BA Labs and Soter Labs posts, Oct–Dec 2026): topic 28284 on the Sky Ecosystem Forum</li>
+            <li>Four Pillars Research — Reflections on the Sky Protocol Incident (Nov 24, 2026): <a href="https://research.4pillars.io">research.4pillars.io</a></li>
+            <li>Deploy documentation — How to generate yields onchain: <a href="https://docs.deploy.finance/resources/alternatives/how-to-generate-yields-onchain">docs.deploy.finance</a></li>
+            <li>DefiLlama Research — DeFi stablecoin yield above the T-bill (Nov 12, 2026): <a href="https://defillama.com/research/spotlight/defi-stablecoin-yield-above-tbill">defillama.com</a></li>
+            <li>doesitpay.org — DeFi yield reality check (sampled Dec 1, 2026): <a href="https://doesitpay.org/defi-yield/">doesitpay.org</a></li>
+        </ul>
+
+        <p class="guide-disclaimer">Notice: This guide is published strictly for educational and informational purposes and does not constitute financial, investment, legal, or tax advice. Cryptocurrency assets and decentralized finance protocols carry significant risk of financial loss. Historical yields and mathematical models do not guarantee future performance. Incident references describe dated historical events as of the dates stated and are not claims about current conditions; verify live status before acting.</p>
     </main>
 
     <footer class="guide-footer">
