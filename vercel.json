@@ -716,6 +716,26 @@
       "permanent": true
     },
     {
+      "source": "/pools/jpool-jsol-solana",
+      "destination": "/chains/solana",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/jpool-jsol-solana",
+      "destination": "/ko/chains/solana",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/jpool-jsol-solana",
+      "destination": "/pt/chains/solana",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/jpool-jsol-solana",
+      "destination": "/es/chains/solana",
+      "permanent": true
+    },
+    {
       "source": "/pools/justlend-v1-btc-tron",
       "destination": "/chains/tron",
       "permanent": true
@@ -792,26 +812,6 @@
     },
     {
       "source": "/es/pools/justlend-v1-trx-tron",
-      "destination": "/es/chains/tron",
-      "permanent": true
-    },
-    {
-      "source": "/pools/justlend-v1-usdt-tron",
-      "destination": "/chains/tron",
-      "permanent": true
-    },
-    {
-      "source": "/ko/pools/justlend-v1-usdt-tron",
-      "destination": "/ko/chains/tron",
-      "permanent": true
-    },
-    {
-      "source": "/pt/pools/justlend-v1-usdt-tron",
-      "destination": "/pt/chains/tron",
-      "permanent": true
-    },
-    {
-      "source": "/es/pools/justlend-v1-usdt-tron",
       "destination": "/es/chains/tron",
       "permanent": true
     },
@@ -973,6 +973,26 @@
     {
       "source": "/es/pools/morpho-blue-senpyusdpst-ethereum",
       "destination": "/es/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/pools/morpho-blue-sparkusdc-base",
+      "destination": "/chains/base",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/morpho-blue-sparkusdc-base",
+      "destination": "/ko/chains/base",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/morpho-blue-sparkusdc-base",
+      "destination": "/pt/chains/base",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/morpho-blue-sparkusdc-base",
+      "destination": "/es/chains/base",
       "permanent": true
     },
     {
@@ -1393,6 +1413,26 @@
     {
       "source": "/es/pools/stakewise-v3-eth-ethereum",
       "destination": "/es/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/pools/the-vault-liquid-staking-vsol-solana",
+      "destination": "/chains/solana",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/the-vault-liquid-staking-vsol-solana",
+      "destination": "/ko/chains/solana",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/the-vault-liquid-staking-vsol-solana",
+      "destination": "/pt/chains/solana",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/the-vault-liquid-staking-vsol-solana",
+      "destination": "/es/chains/solana",
       "permanent": true
     },
     {
