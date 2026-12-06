@@ -1456,6 +1456,26 @@
       "permanent": true
     },
     {
+      "source": "/pools/uniswap-v3-weth-usdc-base",
+      "destination": "/chains/base",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/uniswap-v3-weth-usdc-base",
+      "destination": "/ko/chains/base",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/uniswap-v3-weth-usdc-base",
+      "destination": "/pt/chains/base",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/uniswap-v3-weth-usdc-base",
+      "destination": "/es/chains/base",
+      "permanent": true
+    },
+    {
       "source": "/pools/uniswap-v3-weth-usdt-ethereum",
       "destination": "/chains/ethereum",
       "permanent": true
