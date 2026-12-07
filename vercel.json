@@ -816,6 +816,26 @@
       "permanent": true
     },
     {
+      "source": "/pools/justlend-v1-usdt-tron",
+      "destination": "/chains/tron",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/justlend-v1-usdt-tron",
+      "destination": "/ko/chains/tron",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/justlend-v1-usdt-tron",
+      "destination": "/pt/chains/tron",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/justlend-v1-usdt-tron",
+      "destination": "/es/chains/tron",
+      "permanent": true
+    },
+    {
       "source": "/pools/kamino-lend-dsol-solana",
       "destination": "/chains/solana",
       "permanent": true
@@ -1136,6 +1156,26 @@
       "permanent": true
     },
     {
+      "source": "/pools/plume-vaults-nopal-bsc",
+      "destination": "/chains/bsc",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/plume-vaults-nopal-bsc",
+      "destination": "/ko/chains/bsc",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/plume-vaults-nopal-bsc",
+      "destination": "/pt/chains/bsc",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/plume-vaults-nopal-bsc",
+      "destination": "/es/chains/bsc",
+      "permanent": true
+    },
+    {
       "source": "/pools/plume-vaults-nopal-plume-mainnet",
       "destination": "/chains/plume-mainnet",
       "permanent": true
@@ -1212,26 +1252,6 @@
     },
     {
       "source": "/es/pools/sky-lending-sky-ethereum-sky-staking-engine",
-      "destination": "/es/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/pools/sky-lending-usds-ethereum",
-      "destination": "/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/ko/pools/sky-lending-usds-ethereum",
-      "destination": "/ko/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/pt/pools/sky-lending-usds-ethereum",
-      "destination": "/pt/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/es/pools/sky-lending-usds-ethereum",
       "destination": "/es/chains/ethereum",
       "permanent": true
     },
