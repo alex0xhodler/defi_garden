@@ -496,6 +496,26 @@
       "permanent": true
     },
     {
+      "source": "/pools/blackrock-buidl-buidl-aptos",
+      "destination": "/chains/aptos",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/blackrock-buidl-buidl-aptos",
+      "destination": "/ko/chains/aptos",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/blackrock-buidl-buidl-aptos",
+      "destination": "/pt/chains/aptos",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/blackrock-buidl-buidl-aptos",
+      "destination": "/es/chains/aptos",
+      "permanent": true
+    },
+    {
       "source": "/pools/blackrock-buidl-buidl-ethereum-institutional",
       "destination": "/chains/ethereum",
       "permanent": true
@@ -972,26 +992,6 @@
     },
     {
       "source": "/es/pools/morpho-blue-prime-ethereum",
-      "destination": "/es/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/pools/morpho-blue-senpyusdpst-ethereum",
-      "destination": "/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/ko/pools/morpho-blue-senpyusdpst-ethereum",
-      "destination": "/ko/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/pt/pools/morpho-blue-senpyusdpst-ethereum",
-      "destination": "/pt/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/es/pools/morpho-blue-senpyusdpst-ethereum",
       "destination": "/es/chains/ethereum",
       "permanent": true
     },
