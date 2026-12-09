@@ -996,6 +996,26 @@
       "permanent": true
     },
     {
+      "source": "/pools/morpho-blue-senpyusdpst-ethereum",
+      "destination": "/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/morpho-blue-senpyusdpst-ethereum",
+      "destination": "/ko/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/morpho-blue-senpyusdpst-ethereum",
+      "destination": "/pt/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/morpho-blue-senpyusdpst-ethereum",
+      "destination": "/es/chains/ethereum",
+      "permanent": true
+    },
+    {
       "source": "/pools/morpho-blue-sparkusdc-base",
       "destination": "/chains/base",
       "permanent": true
