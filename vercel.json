@@ -696,6 +696,26 @@
       "permanent": true
     },
     {
+      "source": "/pools/hastra-auto-solana",
+      "destination": "/chains/solana",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/hastra-auto-solana",
+      "destination": "/ko/chains/solana",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/hastra-auto-solana",
+      "destination": "/pt/chains/solana",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/hastra-auto-solana",
+      "destination": "/es/chains/solana",
+      "permanent": true
+    },
+    {
       "source": "/pools/helius-staked-sol-hsol-solana",
       "destination": "/chains/solana",
       "permanent": true
@@ -952,26 +972,6 @@
     },
     {
       "source": "/es/pools/morpho-blue-cbbtc-ethereum",
-      "destination": "/es/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/pools/morpho-blue-gtusdcp-ethereum",
-      "destination": "/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/ko/pools/morpho-blue-gtusdcp-ethereum",
-      "destination": "/ko/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/pt/pools/morpho-blue-gtusdcp-ethereum",
-      "destination": "/pt/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/es/pools/morpho-blue-gtusdcp-ethereum",
       "destination": "/es/chains/ethereum",
       "permanent": true
     },
