@@ -3,7 +3,9 @@
    2. token / chain / pool-score Dataset blocks carry isAccessibleForFree + variableMeasured
       (+ temporalCoverage), and any distribution.contentUrl is a file the generator really writes;
    3. /for/* Product blocks carry an `image` that is the page's own og:image;
-   4. every JSON-LD block on a sample of generated pages parses (EN/KO/PT/ES).
+   4. every JSON-LD block on a sample of generated pages parses (EN/KO/PT/ES);
+   5. every committed guide/*.html: self-canonical, clean md twin (number
+      whitelist), H2 parity, vercel.json rewrite destination, sitemap emission.
    Run: node test_seo_structured_data.js */
 'use strict';
 const assert = require('assert');
@@ -170,8 +172,8 @@ test('home Dataset parses and is free/measured', () => {
 });
 
 console.log('stories + guide JSON-LD dates');
-test('committed stories and the guide use ISO dates', () => {
-  ['stories/kevin.html', 'stories/lucia.html', 'stories/tomoko.html', 'guide/defi-yield-rates-explained.html'].forEach(f => {
+test('committed stories and guides use ISO dates', () => {
+  ['stories/kevin.html', 'stories/lucia.html', 'stories/tomoko.html', 'guide/defi-yield-rates-explained.html', 'guide/ethereum-yield.html', 'guide/solana-yield.html', 'guide/polkadot-yield.html'].forEach(f => {
     assertIsoDates(fs.readFileSync(path.join(__dirname, f), 'utf8'), f);
   });
 });
@@ -190,6 +192,67 @@ test('every for/*.html Product has an image equal to its og:image; JSON-LD parse
     assert.ok(/^https:\/\/www\.defi\.garden\//.test(product.image));
     assert.ok(fs.existsSync(path.join(__dirname, product.image.replace('https://www.defi.garden/', ''))), f + ': image file missing in repo');
     assert.ok(!('aggregateRating' in product) && !('review' in product), f + ': invented rating/review');
+  });
+});
+
+console.log('guide/*.html sweep (self-canonical, number whitelist, md parity, vercel rewrites)');
+const GUIDE_NUM_WHITELIST = [/\$100K\b/g, /\$100,000\b/g, /1,000%/g, /1000%/g];
+const NEW_GUIDE_SLUGS = ['ethereum-yield', 'solana-yield', 'polkadot-yield'];
+test('every committed guide: self-canonical, clean md twin, H2 parity, vercel rewrite destination exists', () => {
+  const guideDir = path.join(__dirname, 'guide');
+  const guides = fs.readdirSync(guideDir).filter(f => f.endsWith('.html'));
+  assert.ok(guides.length >= 4, 'expected >= 4 committed guides, found ' + guides.length);
+  const vercel = JSON.parse(fs.readFileSync(path.join(__dirname, 'vercel.json'), 'utf8'));
+  // House pattern puts content-negotiation rules under `redirects` with permanent:false;
+  // scan both arrays so the check does not depend on which one a rule lives in.
+  const rules = [...(vercel.rewrites || []), ...(vercel.redirects || [])];
+  guides.forEach(f => {
+    const slug = f.replace(/\.html$/, '');
+    const url = 'https://www.defi.garden/guide/' + slug;
+    const html = fs.readFileSync(path.join(guideDir, f), 'utf8');
+    // Self-canonical: every self-referential URL field points at the file's OWN slug
+    assert.ok(html.includes('<link rel="canonical" href="' + url + '">'), f + ': canonical');
+    assert.ok(html.includes('<meta property="og:url" content="' + url + '">'), f + ': og:url');
+    assert.ok(html.includes('<link rel="alternate" type="text/markdown" href="' + url + '.md">'), f + ': rel=alternate');
+    // Number rule on the md twin (html embeds CSS with % widths, so scan md only)
+    const mdPath = path.join(guideDir, slug + '.md');
+    assert.ok(fs.existsSync(mdPath), f + ': .md twin missing');
+    const md = fs.readFileSync(mdPath, 'utf8');
+    let scan = md;
+    for (const w of GUIDE_NUM_WHITELIST) scan = scan.replace(w, '');
+    const stray = scan.match(/[$€£][0-9]|[0-9][0-9,.]* ?%/);
+    assert.ok(!stray, f + ': stray live figure: ' + stray);
+    // H2 parity md <-> html
+    const mdH2 = md.split('\n').filter(l => /^## /.test(l)).map(l => l.slice(3));
+    const htmlH2 = [...html.matchAll(/<h2>([^<]+)<\/h2>/g)].map(m => m[1].replace(/&amp;/g, '&'));
+    assert.deepStrictEqual(mdH2, htmlH2, f + ': H2 parity');
+    // vercel.json markdown-negotiation rewrite exists and its destination file is on disk
+    const rw = rules.find(r => r.source === '/guide/' + slug && r.destination === '/guide/' + slug + '.md');
+    assert.ok(rw, f + ': vercel.json rewrite missing');
+    assert.ok(rw.has && rw.has.some(h => /text\/markdown/.test(h.value || '')), f + ': rewrite must negotiate Accept text/markdown');
+    // F7 structure + FAQ mirror for the generated guides. (The legacy explainer
+    // predates the visible-FAQ convention: it carries a FAQPage JSON-LD with no
+    // visible FAQ section — tracked as a follow-up observation, not enforced here.)
+    if (NEW_GUIDE_SLUGS.includes(slug)) {
+      assert.ok(md.includes('\n\n## Frequently Asked Questions'), f + ': blank line before FAQ heading');
+      assert.ok(md.lastIndexOf('Notice:') > md.indexOf('## Frequently Asked Questions'), f + ': disclaimer last in md');
+      assert.ok(html.lastIndexOf('guide-disclaimer') > html.indexOf('Frequently Asked Questions'), f + ': disclaimer last in html');
+      const faqBlocks = ldBlocks(html).filter(b => b['@type'] === 'FAQPage');
+      assert.strictEqual(faqBlocks.length, 1, f + ': exactly one FAQPage block');
+      const ldQs = faqBlocks[0].mainEntity.map(e => e.name);
+      const mdFaq = md.split('## Frequently Asked Questions')[1] || '';
+      const mdQs = mdFaq.split('\n').filter(l => /^### /.test(l)).map(l => l.slice(4).trim());
+      assert.deepStrictEqual(mdQs, ldQs, f + ': FAQPage questions mirror visible FAQ');
+    }
+  });
+});
+
+console.log('sitemap emission');
+test('generate-sitemap.js emits all committed guide URLs into sitemap-main.xml', () => {
+  require('child_process').execFileSync('node', ['generate-sitemap.js'], { cwd: __dirname, stdio: 'pipe' });
+  const xml = fs.readFileSync(path.join(__dirname, 'sitemap-main.xml'), 'utf8');
+  ['defi-yield-rates-explained', 'ethereum-yield', 'solana-yield', 'polkadot-yield'].forEach(slug => {
+    assert.ok(xml.includes('https://www.defi.garden/guide/' + slug), 'sitemap-main.xml missing /guide/' + slug);
   });
 });
 

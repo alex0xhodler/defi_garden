@@ -711,6 +711,10 @@ async function generateSitemapSuite(poolsOverride) {
     // /stocks tokenized-equities terminal (stocks.html via cleanUrls; data/stocks-pools.json refreshed daily).
     sitemaps['sitemap-main.xml'].push(generateUrlXml(`${SITE_URL}stocks`, LASTMOD_PLACEHOLDER, '0.8', 'daily'));
     sitemaps['sitemap-main.xml'].push(generateUrlXml(`${SITE_URL}guide/defi-yield-rates-explained`, LASTMOD_PLACEHOLDER, '0.8', 'monthly'));
+    // Chain-yield guides (2026-12-12 iteration 1): hand-committed explainers targeting "<chain> yield" query classes.
+    sitemaps['sitemap-main.xml'].push(generateUrlXml(`${SITE_URL}guide/ethereum-yield`, LASTMOD_PLACEHOLDER, '0.8', 'monthly'));
+    sitemaps['sitemap-main.xml'].push(generateUrlXml(`${SITE_URL}guide/solana-yield`, LASTMOD_PLACEHOLDER, '0.8', 'monthly'));
+    sitemaps['sitemap-main.xml'].push(generateUrlXml(`${SITE_URL}guide/polkadot-yield`, LASTMOD_PLACEHOLDER, '0.8', 'monthly'));
     // /methodology (2026-10-24 "The Standard"): static methodology.html — what the DeFi Score is, how it is built, how it is measured.
     sitemaps['sitemap-main.xml'].push(generateUrlXml(`${SITE_URL}methodology`, LASTMOD_PLACEHOLDER, '0.9', 'monthly'));
     // Korean twin (ko/methodology.html, built by generate-ko-static.js): KO static pages sitemap.

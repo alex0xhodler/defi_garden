@@ -154,15 +154,22 @@ const ESTATE_URL_PATH_PREFIXES = ['/tokens', '/chains', '/ko/tokens', '/ko/chain
  * Exported so tests can call it directly against a scratch estate.
  */
 function buildFullUrlPopulation(sitemapUrls, estateRoot) {
-  const guideUrl = `${SITE_URL}/guide/defi-yield-rates-explained`;
+  // Force-add ALL committed guides (not just the legacy explainer) so a stale
+  // or partial sitemap can never silently drop a guide from llms-full.txt.
+  const GUIDE_URLS = [
+    `${SITE_URL}/guide/defi-yield-rates-explained`,
+    `${SITE_URL}/guide/ethereum-yield`,
+    `${SITE_URL}/guide/solana-yield`,
+    `${SITE_URL}/guide/polkadot-yield`,
+  ];
   const specialUrls = sitemapUrls.filter(u => {
     let pathname;
     try { pathname = new URL(u).pathname; }
     catch (e) { return true; } // unparseable — keep as-is; categorizeUrls/downstream will skip it too
     return !ESTATE_URL_PATH_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(prefix + '/'));
   });
-  if (!specialUrls.includes(guideUrl)) {
-    specialUrls.push(guideUrl);
+  for (const g of GUIDE_URLS) {
+    if (!specialUrls.includes(g)) specialUrls.push(g);
   }
   const estateUrls = collectEstateUrls(estateRoot);
 
@@ -788,6 +795,9 @@ function buildConcise(meta, categories, highYield, yieldAnalysis, plannerRateRes
   lines.push(`- "How do I make yield pay a monthly subscription" → ${meta.baseUrl}/plan.html`);
   lines.push(`- "Save toward retirement with crypto yield" → ${meta.baseUrl}/plan.html`);
   lines.push(`- "How DeFi yield works (APY, lending rates, risk rails)" → ${meta.baseUrl}/guide/defi-yield-rates-explained`);
+  lines.push(`- "Ethereum yield: where ETH earn comes from" → ${meta.baseUrl}/guide/ethereum-yield`);
+  lines.push(`- "Solana yield: SOL staking, Jito MEV tips, lending" → ${meta.baseUrl}/guide/solana-yield`);
+  lines.push(`- "Polkadot yield: DOT staking and ecosystem earn" → ${meta.baseUrl}/guide/polkadot-yield`);
   lines.push(`- "Is a specific pool's APY stable? DeFi Score and 14-day forecast for large pools" → ${meta.baseUrl}/pools`);
   lines.push('');
   

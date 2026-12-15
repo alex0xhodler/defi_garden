@@ -94,5 +94,8 @@ To evaluate how live, trust-filtered DeFi rates apply to long-term personal goal
 
 - [DeFi Savings Calculator](https://www.defi.garden/plan.html) — Model compound savings growth, project goal completion timelines, and compute your subscription forever number using live, trust-filtered DefiLlama pool rates.
 - [USDC DeFi Yield Rates](https://www.defi.garden/tokens/usdc) — Inspect live, verified USDC lending and liquidity pools across multiple blockchains, filtered by the $100K TVL floor and anomaly limits.
+- [Ethereum Yield Guide](https://www.defi.garden/guide/ethereum-yield) — Where ETH earn comes from: native staking, liquid staking tokens, money-market lending, and LP fees, plus the ETH yield risk matrix.
+- [Solana Yield Guide](https://www.defi.garden/guide/solana-yield) — Where SOL earn comes from: validator delegation, Jito MEV-boosted liquid staking, lending, and DEX liquidity fees.
+- [Polkadot Yield Guide](https://www.defi.garden/guide/polkadot-yield) — Where DOT earn comes from: nominated proof-of-stake, liquid staking derivatives, and parachain money markets.
 
 Notice: This guide is published strictly for educational and informational purposes and does not constitute financial, investment, legal, or tax advice. Cryptocurrency assets and decentralized finance protocols carry significant risk of financial loss. Historical yields and mathematical models do not guarantee future performance.
