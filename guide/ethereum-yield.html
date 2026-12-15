@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethereum Yield Explained: Where ETH Earn Comes From and How It Works (2026 Guide)</title>
+    <meta name="description" content="What is Ethereum yield? How ETH staking, liquid staking, lending, and LP fees work — plus live ETH yield rates, the risk matrix, and a plain-English FAQ. Education, not advice.">
+    <link rel="canonical" href="https://www.defi.garden/guide/ethereum-yield">
+    <link rel="alternate" type="text/markdown" href="https://www.defi.garden/guide/ethereum-yield.md">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Ethereum Yield Explained: Where ETH Earn Comes From and How It Works (2026 Guide)">
+    <meta property="og:description" content="What is Ethereum yield? How ETH staking, liquid staking, lending, and LP fees work — plus live ETH yield rates, the risk matrix, and a plain-English FAQ. Education, not advice.">
+    <meta property="og:url" content="https://www.defi.garden/guide/ethereum-yield">
+    <meta property="og:image" content="https://www.defi.garden/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Ethereum Yield Explained: Where ETH Earn Comes From and How It Works (2026 Guide)">
+    <meta name="twitter:description" content="What is Ethereum yield? How ETH staking, liquid staking, lending, and LP fees work — plus live ETH yield rates, the risk matrix, and a plain-English FAQ. Education, not advice.">
+    <meta name="twitter:image" content="https://www.defi.garden/og-image.png">
+    <meta name="robots" content="index,follow">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🌱</text></svg>">
+    <link rel="preload" href="/fonts/PublicSans-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/Besley-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/style.css">
+    <script type="application/ld+json">
+    {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Ethereum Yield Explained: Where ETH Earn Comes From and How It Works",
+  "description": "What is Ethereum yield? How ETH staking, liquid staking, lending, and LP fees work — plus live ETH yield rates, the risk matrix, and a plain-English FAQ. Education, not advice.",
+  "datePublished": "2026-12-12",
+  "dateModified": "2026-12-12",
+  "author": {
+    "@type": "Organization",
+    "name": "DeFi Garden",
+    "url": "https://www.defi.garden"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "DeFi Garden",
+    "url": "https://www.defi.garden",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://www.defi.garden/og-image.png"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://www.defi.garden/guide/ethereum-yield"
+  }
+}
+    </script>
+    <script type="application/ld+json">
+    {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is Ethereum yield?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ethereum yield is the return earned by putting ETH to work on the Ethereum network: staking rewards for helping secure the chain, interest from lending ETH on decentralized money markets, or trading fees from providing liquidity to exchanges. Rates are quoted as APY (Annual Percentage Yield), change continuously, and are paid by protocol economics rather than any insured balance sheet."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I earn yield on ETH without selling it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Staking, liquid staking, and lending all keep your exposure to ETH: you stake or supply the same ETH and earn more ETH, or a derivative token that tracks it. Selling is never required. The trade-off is that your yield income still moves with ETH’s dollar price, so USD-denominated goals should be modeled separately."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the difference between ETH staking and liquid staking?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Native staking means running a validator (or delegating to one), which requires the protocol’s activation stake and carries slashing and uptime responsibility. Liquid staking pools deposits into a derivative token such as stETH that accrues staking rewards automatically while staying transferable and usable elsewhere in DeFi — in exchange for secondary-market depeg risk and exit-queue waits."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Ethereum yield safe?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No Ethereum yield is risk-free. The main exposures are smart-contract bugs, liquid-staking depegs and exit queues, slashing, impermanent loss for liquidity providers, and oracle failure. DeFi Garden’s trust rails ($100K TVL floor, 1,000% APY anomaly cap) remove the lowest-quality pools, but they are listing thresholds, not safety guarantees. This is education, not financial advice."
+      }
+    }
+  ]
+}
+    </script>
+    <style>
+      .guide-header {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 20px 20px 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--ui-border);
+      }
+      .guide-logo {
+        font-family: var(--font-family-display);
+        font-weight: 700;
+        font-size: 1.15rem;
+        color: var(--ui-text);
+        text-decoration: none;
+      }
+      .guide-nav a {
+        color: var(--ui-text-secondary);
+        text-decoration: none;
+        font-size: 0.9rem;
+        margin-left: 16px;
+        transition: color .15s ease;
+      }
+      .guide-nav a:hover {
+        color: var(--ui-accent);
+      }
+      .guide-nav a:focus-visible {
+        outline: none;
+        box-shadow: var(--ui-focus-ring);
+        border-radius: var(--ui-radius-sm);
+      }
+      .guide-wrap {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 32px 20px 60px;
+        color: var(--ui-text);
+        line-height: 1.68;
+      }
+      .guide-wrap h1 {
+        font-family: var(--font-family-display);
+        font-size: 2rem;
+        line-height: 1.25;
+        margin: 0 0 12px;
+        color: var(--ui-text);
+      }
+      .guide-byline {
+        font-size: 0.85rem;
+        color: var(--ui-text-muted);
+        margin: 0 0 28px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--ui-border);
+      }
+      .guide-lede {
+        font-size: 1.12rem;
+        line-height: 1.65;
+        color: var(--ui-text);
+        margin: 0 0 28px;
+        font-weight: 500;
+      }
+      .guide-wrap h2 {
+        font-family: var(--font-family-display);
+        font-size: 1.35rem;
+        margin: 36px 0 14px;
+        color: var(--ui-text);
+        border-bottom: 1px solid var(--ui-border);
+        padding-bottom: 8px;
+      }
+      .guide-wrap h3 {
+        font-size: 1.08rem;
+        margin: 22px 0 8px;
+        color: var(--ui-text);
+      }
+      .guide-wrap p {
+        margin: 0 0 16px;
+      }
+      .guide-formula {
+        background: var(--ui-surface);
+        border: 1px solid var(--ui-border);
+        border-radius: var(--ui-radius-md);
+        padding: 14px 18px;
+        margin: 16px 0;
+        font-family: var(--font-family-mono, monospace);
+        font-size: 0.95rem;
+        color: var(--ui-text);
+        overflow-x: auto;
+      }
+      .guide-formula code {
+        font-family: inherit;
+      }
+      .guide-matrix {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin: 20px 0 28px;
+      }
+      @media (max-width: 720px) {
+        .guide-matrix {
+          grid-template-columns: 1fr;
+        }
+      }
+      .guide-risk-item {
+        background: var(--ui-surface);
+        border: 1px solid var(--ui-border);
+        border-radius: var(--ui-radius-md);
+        padding: 18px 20px;
+      }
+      .guide-risk-item h4 {
+        font-size: 1rem;
+        margin: 0 0 8px;
+        color: var(--ui-text);
+      }
+      .guide-risk-item p {
+        font-size: 0.9rem;
+        color: var(--ui-text-secondary);
+        margin: 0;
+        line-height: 1.55;
+      }
+      .guide-links {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0 32px;
+      }
+      .guide-links li {
+        margin-bottom: 14px;
+        padding-left: 20px;
+        position: relative;
+      }
+      .guide-links li::before {
+        content: "→";
+        position: absolute;
+        left: 0;
+        color: var(--ui-accent);
+      }
+      .guide-links a {
+        color: var(--ui-accent);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .guide-links a:hover {
+        text-decoration: underline;
+      }
+      .guide-links a:focus-visible {
+        outline: none;
+        box-shadow: var(--ui-focus-ring);
+        border-radius: var(--ui-radius-sm);
+      }
+      .guide-disclaimer {
+        font-size: 0.82rem;
+        color: var(--ui-text-muted);
+        line-height: 1.55;
+        border-top: 1px solid var(--ui-border);
+        padding-top: 20px;
+        margin-top: 36px;
+      }
+      .guide-footer {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 24px 20px 40px;
+        border-top: 1px solid var(--ui-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.85rem;
+        color: var(--ui-text-secondary);
+      }
+      .guide-footer a {
+        color: var(--ui-accent);
+        text-decoration: none;
+      }
+      .guide-footer a:hover {
+        text-decoration: underline;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .guide-nav a, .guide-links a {
+          transition: none;
+        }
+      }
+    </style>
+</head>
+<body>
+    <header class="guide-header">
+        <a href="/" class="guide-logo">DeFi Garden 🌱</a>
+        <nav class="guide-nav">
+            <a href="/stocks">Stocks</a>
+            <a href="/methodology">Methodology</a>
+            <a href="/tokens/usdc">USDC Yields</a>
+            <a href="https://www.defi.garden/">Home</a>
+        </nav>
+    </header>
+
+    <main class="guide-wrap">
+        <h1>Ethereum Yield Explained: Where ETH Earn Comes From and How It Works</h1>
+        <p class="guide-byline">DeFi Garden Research Team · Methodology verified against live DefiLlama data · Last reviewed: December 12, 2026 · Education, not financial advice.</p>
+
+<h2>What Is Ethereum Yield? A Plain-English Definition</h2>
+<p class="guide-lede"><strong>Ethereum yield</strong> is the return earned by putting ETH — or ETH-based assets — to work on the Ethereum network. Instead of a bank paying interest from its balance sheet, the yield comes from Ethereum’s own economic activity: rewards for securing the network with staked ETH, interest paid by borrowers on decentralized money markets, and trading fees collected by liquidity providers. The rate is typically quoted as APY (Annual Percentage Yield), which assumes earnings are compounded, and it fluctuates continuously with supply, demand, and network activity.</p>
+<p>Because Ethereum yield is paid by protocol economics rather than an intermediary’s balance sheet, it is not insured by any government deposit scheme. The trade-off: you capture the full economic return, and you carry the full risk set described below.</p>
+<h2>The Five Sources of Ethereum Yield</h2>
+<p>Every Ethereum yield opportunity traces back to one of five mechanisms. Knowing which mechanism powers a pool tells you whether the return is durable cash flow or a temporary subsidy.</p>
+<h3>1. Native Staking and Validator Rewards</h3>
+<p>Ethereum is secured by ETH that is staked and locked in protocol contracts. Anyone can run a validator — the protocol requires an activation stake of 32 ETH (ethereum.org validator documentation, as of December 2026) — or stake through a pool that runs validators on your behalf. Validators earn two streams: newly issued ETH and priority fees from the transactions they include. Staking yield accrues in ETH and is paid continuously as the network processes blocks.</p>
+<h3>2. Liquid Staking Tokens (LSTs)</h3>
+<p>Liquid staking protocols such as Lido, Rocket Pool, and ether.fi pool deposits, run validator infrastructure, and mint a derivative token (stETH, rETH, weETH, and others) that represents your staked balance and accrues staking rewards automatically. The derivative stays transferable, so the same capital can back a loan or provide liquidity while still earning staking yield — a stacking strategy that keeps the position productive instead of idle. Live ETH staking and liquid-staking pools are listed on the <a href="/tokens/eth">Ethereum token page</a>.</p>
+<h3>3. Lending ETH on Money Markets</h3>
+<p>Decentralized money markets such as Aave, Compound, and Morpho let you supply ETH that borrowers draw against over-collateralized positions. Borrowers pay interest that flows to suppliers, minus a protocol reserve fee. Rates track utilization: when borrowing demand rises relative to supplied ETH, rates escalate to attract more supply and encourage repayment.</p>
+<h3>4. Liquidity Provision and AMM Fees</h3>
+<p>Decentralized exchanges such as Uniswap and Curve pay liquidity providers a share of every swap fee in proportion to the depth they contribute. Concentrated-liquidity venues amplify both fee capture and the risk that paired-token prices diverge from your deposit ratio (impermanent loss). Fee income rises with trading volume and volatility, so it is cyclical rather than fixed.</p>
+<h3>5. Restaking and Additional Security Markets</h3>
+<p>Restaking protocols let staked ETH — or liquid staking tokens — additionally secure external services such as bridges, oracles, and sequencers, in exchange for extra reward tokens. The additional yield is real, but it adds slashing exposure, additional smart-contract layers, and restaking-token price risk. Treat it as an experimental layer on top of staking, not a replacement for it.</p>
+<h2>How Ethereum Yield Rates Are Set</h2>
+<p>Ethereum rates are market-clearing prices, not fixed coupons. Three forces move them:</p>
+<ul>
+<li><strong>Staking economics.</strong> Issuance and priority-fee income set the baseline return of the native asset; the amount of total stake dilutes or concentrates that baseline.</li>
+<li><strong>Borrow demand.</strong> On money markets, utilization moves rates along a curve — calm periods compress lending yields, leverage spikes expand them.</li>
+<li><strong>Fee markets.</strong> When blockspace is in demand, priority fees rise, and strategies that capture them — including liquid staking and arbitrage — earn more.</li>
+</ul>
+<p>APY assumes compounding; APR does not. A pool that compounds weekly will show a higher APY than its simple APR, and any pool’s rate can change minute to minute. For that reason DeFi Garden never quotes static rates in prose — the <a href="/chains/ethereum">live Ethereum chain page</a> and the <a href="/tokens/eth">Ethereum token page</a> always reflect current DefiLlama data.</p>
+<h2>Earning ETH vs. Earning Dollars</h2>
+<p>Most Ethereum yield accrues in ETH itself: staking rewards, lending interest on supplied ETH, and most liquid-staking growth are denominated in the asset. That means your dollar return is the yield rate multiplied by ETH’s price path — a strong ETH market amplifies yield income, and a weak one can erase it on a USD basis. If your goals are dollar-denominated (rent, subscriptions, retirement), pair ETH yield with stablecoin yield rather than assuming ETH yield equals dollar yield. The <a href="/plan.html">Garden Planner</a> models both, and the <a href="/guide/defi-yield-rates-explained">DeFi yield explainer</a> covers the mechanics of how rates are built.</p>
+<h2>The Ethereum Yield Risk Matrix</h2>
+<p>All Ethereum yields carry risk. Balances are not insured by the FDIC, SIPC, or any sovereign framework, and five risk categories dominate:</p>
+<div class="guide-matrix">
+<div class="guide-risk-item">
+<h4>1. Smart Contract Risk</h4>
+<p>Every protocol above is deployed code. A vulnerability in a staking pool, money market, or restaking layer can allow attackers to drain deposited liquidity. Audits reduce likelihood; they never eliminate it.</p>
+</div>
+<div class="guide-risk-item">
+<h4>2. Liquid Staking Depeg and Exit-Queue Risk</h4>
+<p>LSTs trade on secondary markets. In stress, they can trade below the value of the underlying staked ETH, and exiting through the protocol can involve waiting queues. A discount you are forced to sell into is a realized loss.</p>
+</div>
+<div class="guide-risk-item">
+<h4>3. Slashing and Validator Risk</h4>
+<p>Validators that misbehave or go offline can lose part of their stake. Pool operators and delegators share this exposure; it is small in normal conditions but correlated with network congestion — exactly when headline yields look most attractive.</p>
+</div>
+<div class="guide-risk-item">
+<h4>4. Impermanent Loss</h4>
+<p>Liquidity providers in volatile pairs can end up holding the underperforming asset after withdrawal. Fee income must exceed divergence loss for LP yield to beat simply holding.</p>
+</div>
+<div class="guide-risk-item">
+<h4>5. Oracle and Liquidation Risk</h4>
+<p>Lending markets depend on price oracles to value collateral. Stale or manipulated feeds can trigger unjust liquidations or accumulate bad debt, and borrowers posting ETH collateral risk liquidation when prices fall.</p>
+</div>
+</div>
+<h2>Trust Rails: How DeFi Garden Filters Ethereum Yield</h2>
+<p>Raw on-chain data includes dust pools, one-sided liquidity, and manipulated markets that would make any list dangerous to act on. DeFi Garden applies the same rails to Ethereum as everywhere else:</p>
+<ul>
+<li>A <strong>$100K minimum TVL floor</strong> — pools below it are excluded from listings and projections because thin liquidity invites slippage and flash-loan manipulation.</li>
+<li>A <strong>1,000% APY anomaly ceiling</strong> — yields above it are treated as data anomalies (micro-cap reward tokens, fee spikes) and disqualified from leaderboards and savings plans.</li>
+<li><strong>DefiLlama-sourced metrics</strong> — pool data is aggregated from the open DefiLlama index rather than protocol-sponsored telemetry.</li>
+</ul>
+<p>These rails filter for data quality, not safety. A pool that passes them can still fail; the risk matrix above is the reason.</p>
+<h2>Where to Find Live Ethereum Yield Rates</h2>
+<ul class="guide-links">
+<li><a href="/tokens/eth">Ethereum token page</a> — every trust-filtered pool that accepts ETH as a deposit, across all chains, with live rates.</li>
+<li><a href="/chains/ethereum">Ethereum chain page</a> — chain-level TVL and the pool landscape for Ethereum.</li>
+<li><a href="/pools">All pools</a> — the full leaderboard with filters for pool type, chain, and asset.</li>
+<li><a href="/plan.html">Garden Planner</a> — model what live Ethereum rates compound into over a savings horizon.</li>
+</ul>
+<h2>Frequently Asked Questions</h2>
+<h3>What is Ethereum yield?</h3>
+<p>Ethereum yield is the return earned by putting ETH to work on the Ethereum network: staking rewards for helping secure the chain, interest from lending ETH on decentralized money markets, or trading fees from providing liquidity to exchanges. Rates are quoted as APY (Annual Percentage Yield), change continuously, and are paid by protocol economics rather than any insured balance sheet.</p>
+<h3>Can I earn yield on ETH without selling it?</h3>
+<p>Yes. Staking, liquid staking, and lending all keep your exposure to ETH: you stake or supply the same ETH and earn more ETH, or a derivative token that tracks it. Selling is never required. The trade-off is that your yield income still moves with ETH’s dollar price, so USD-denominated goals should be modeled separately.</p>
+<h3>What is the difference between ETH staking and liquid staking?</h3>
+<p>Native staking means running a validator (or delegating to one), which requires the protocol’s activation stake and carries slashing and uptime responsibility. Liquid staking pools deposits into a derivative token such as stETH that accrues staking rewards automatically while staying transferable and usable elsewhere in DeFi — in exchange for secondary-market depeg risk and exit-queue waits.</p>
+<h3>Is Ethereum yield safe?</h3>
+<p>No Ethereum yield is risk-free. The main exposures are smart-contract bugs, liquid-staking depegs and exit queues, slashing, impermanent loss for liquidity providers, and oracle failure. DeFi Garden’s trust rails ($100K TVL floor, 1,000% APY anomaly cap) remove the lowest-quality pools, but they are listing thresholds, not safety guarantees. This is education, not financial advice.</p>
+    <p class="guide-disclaimer">Notice: This guide is published strictly for educational and informational purposes and does not constitute financial, investment, legal, or tax advice. Cryptocurrency assets and decentralized finance protocols carry significant risk of financial loss. Historical yields and mathematical models do not guarantee future performance.</p>
+    </main>
+
+    <footer class="guide-footer">
+        <div>DeFi Garden 🌱 · Non-custodial DeFi yield intelligence</div>
+        <div><a href="https://www.defi.garden/guide/ethereum-yield.md">View Markdown version</a></div>
+    </footer>
+</body>
+</html>

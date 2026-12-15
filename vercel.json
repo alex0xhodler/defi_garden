@@ -136,6 +136,42 @@
       "permanent": false
     },
     {
+      "source": "/guide/ethereum-yield",
+      "has": [
+        {
+          "type": "header",
+          "key": "Accept",
+          "value": "(.*)text/markdown(.*)"
+        }
+      ],
+      "destination": "/guide/ethereum-yield.md",
+      "permanent": false
+    },
+    {
+      "source": "/guide/solana-yield",
+      "has": [
+        {
+          "type": "header",
+          "key": "Accept",
+          "value": "(.*)text/markdown(.*)"
+        }
+      ],
+      "destination": "/guide/solana-yield.md",
+      "permanent": false
+    },
+    {
+      "source": "/guide/polkadot-yield",
+      "has": [
+        {
+          "type": "header",
+          "key": "Accept",
+          "value": "(.*)text/markdown(.*)"
+        }
+      ],
+      "destination": "/guide/polkadot-yield.md",
+      "permanent": false
+    },
+    {
       "source": "/tokens/index",
       "destination": "/tokens",
       "permanent": true
