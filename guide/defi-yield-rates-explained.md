@@ -1,10 +1,28 @@
-# DeFi Yield & Earn Explained: What It Means, How It Works, and Risk Rails (2026 Guide)
+# How Does DeFi Earn Work: Yield Sources, APY and Risk Rails (2026 Guide)
 
-DeFi Garden Research Team · Methodology verified against live DefiLlama data · Last reviewed: October 4, 2026 · Education, not financial advice.
+DeFi Garden Research Team · Methodology verified against live DefiLlama data · Last reviewed: November 30, 2026 · Education, not financial advice.
 
 ## What Does DeFi Yield Mean? A Plain-English Definition
 
-**DeFi yield** (also called **DeFi earning** or **crypto yield**) is the return you earn by depositing cryptocurrency into decentralized smart-contract protocols. Instead of a bank paying interest from its balance sheet, the yield comes directly from on-chain economic activity: borrowers paying interest, traders paying swap fees, or blockchains paying validators. The rate is expressed as APY (Annual Percentage Yield) and fluctuates continuously based on supply, demand, and market conditions.
+**DeFi earning** — also called **DeFi yield** or **crypto yield** — means putting cryptocurrency to work in decentralized smart-contract protocols. Instead of a bank paying interest from its balance sheet, the yield comes from on-chain economic activity: borrowers paying interest, traders paying swap fees, or blockchains paying validators. Your share flows back in proportion to your deposit, and the rate — expressed as APY (Annual Percentage Yield) — changes as supply, demand and market conditions change. This guide explains the four sources of yield, how the rate is calculated, and the trust rails behind every number on DeFi Garden. Education, not financial advice.
+
+## Frequently Asked Questions
+
+### What does DeFi yield mean?
+
+DeFi yield is the return you earn by depositing cryptocurrency into decentralized smart-contract protocols. Instead of a bank paying interest from its balance sheet, the yield comes directly from on-chain activity: borrower interest payments, trading fees from automated market makers, blockchain staking rewards, or temporary protocol incentives. The rate is usually expressed as APY (Annual Percentage Yield), which includes the effect of compounding.
+
+### How does DeFi earn work?
+
+You deposit tokens into a pool run by a smart contract. The protocol puts that capital to work — lending it to borrowers, providing liquidity for traders, or staking it to validate a blockchain. The economic activity generates fees or rewards, and your share is proportional to your deposit. Earnings accrue automatically; most protocols let you withdraw at any time.
+
+### Where does DeFi yield come from?
+
+Crypto yield is any return earned on cryptocurrency holdings. In DeFi, this typically comes from four sources: lending spreads (interest from borrowers), AMM trading fees (from decentralized exchange swaps), liquid staking rewards (from validating proof-of-stake blockchains), and protocol incentive emissions (temporary governance token rewards to attract liquidity).
+
+### Is DeFi yield safe?
+
+All DeFi yields carry risk. Unlike bank deposits, they are not insured by the FDIC or any government. Key risks include smart-contract bugs, oracle manipulation, stablecoin depegs, and impermanent loss in liquidity pools. DeFi Garden applies trust rails ($100K TVL minimum, 1,000% APY anomaly cap) to filter out the riskiest pools, but these are listing thresholds, not safety guarantees. This is education, not financial advice.
 
 ## How Does DeFi Earning Work?
 
