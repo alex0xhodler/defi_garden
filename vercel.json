@@ -1212,26 +1212,6 @@
       "permanent": true
     },
     {
-      "source": "/pools/plume-vaults-nopal-bsc",
-      "destination": "/chains/bsc",
-      "permanent": true
-    },
-    {
-      "source": "/ko/pools/plume-vaults-nopal-bsc",
-      "destination": "/ko/chains/bsc",
-      "permanent": true
-    },
-    {
-      "source": "/pt/pools/plume-vaults-nopal-bsc",
-      "destination": "/pt/chains/bsc",
-      "permanent": true
-    },
-    {
-      "source": "/es/pools/plume-vaults-nopal-bsc",
-      "destination": "/es/chains/bsc",
-      "permanent": true
-    },
-    {
       "source": "/pools/plume-vaults-nopal-plume-mainnet",
       "destination": "/chains/plume-mainnet",
       "permanent": true
@@ -1489,6 +1469,26 @@
     {
       "source": "/es/pools/stakewise-v3-eth-ethereum",
       "destination": "/es/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/pools/sthype-sthype-hyperliquid-l1",
+      "destination": "/chains/hyperliquid-l1",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/sthype-sthype-hyperliquid-l1",
+      "destination": "/ko/chains/hyperliquid-l1",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/sthype-sthype-hyperliquid-l1",
+      "destination": "/pt/chains/hyperliquid-l1",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/sthype-sthype-hyperliquid-l1",
+      "destination": "/es/chains/hyperliquid-l1",
       "permanent": true
     },
     {
