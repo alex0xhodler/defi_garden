@@ -992,6 +992,26 @@
       "permanent": true
     },
     {
+      "source": "/pools/morpho-blue-gtusdcp-ethereum",
+      "destination": "/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/morpho-blue-gtusdcp-ethereum",
+      "destination": "/ko/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/morpho-blue-gtusdcp-ethereum",
+      "destination": "/pt/chains/ethereum",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/morpho-blue-gtusdcp-ethereum",
+      "destination": "/es/chains/ethereum",
+      "permanent": true
+    },
+    {
       "source": "/pools/morpho-blue-kbtc-ethereum",
       "destination": "/chains/ethereum",
       "permanent": true
@@ -1469,26 +1489,6 @@
     {
       "source": "/es/pools/stakewise-v3-eth-ethereum",
       "destination": "/es/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/pools/sthype-sthype-hyperliquid-l1",
-      "destination": "/chains/hyperliquid-l1",
-      "permanent": true
-    },
-    {
-      "source": "/ko/pools/sthype-sthype-hyperliquid-l1",
-      "destination": "/ko/chains/hyperliquid-l1",
-      "permanent": true
-    },
-    {
-      "source": "/pt/pools/sthype-sthype-hyperliquid-l1",
-      "destination": "/pt/chains/hyperliquid-l1",
-      "permanent": true
-    },
-    {
-      "source": "/es/pools/sthype-sthype-hyperliquid-l1",
-      "destination": "/es/chains/hyperliquid-l1",
       "permanent": true
     },
     {
