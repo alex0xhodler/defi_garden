@@ -1232,6 +1232,26 @@
       "permanent": true
     },
     {
+      "source": "/pools/plume-vaults-nopal-bsc",
+      "destination": "/chains/bsc",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/plume-vaults-nopal-bsc",
+      "destination": "/ko/chains/bsc",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/plume-vaults-nopal-bsc",
+      "destination": "/pt/chains/bsc",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/plume-vaults-nopal-bsc",
+      "destination": "/es/chains/bsc",
+      "permanent": true
+    },
+    {
       "source": "/pools/plume-vaults-nopal-plume-mainnet",
       "destination": "/chains/plume-mainnet",
       "permanent": true
@@ -1288,26 +1308,6 @@
     },
     {
       "source": "/es/pools/renzo-ezeth-ethereum",
-      "destination": "/es/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/pools/sky-lending-sky-ethereum",
-      "destination": "/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/ko/pools/sky-lending-sky-ethereum",
-      "destination": "/ko/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/pt/pools/sky-lending-sky-ethereum",
-      "destination": "/pt/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/es/pools/sky-lending-sky-ethereum",
       "destination": "/es/chains/ethereum",
       "permanent": true
     },
