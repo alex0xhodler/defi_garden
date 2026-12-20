@@ -932,6 +932,26 @@
       "permanent": true
     },
     {
+      "source": "/pools/midas-rwa-usdc-robinhood-chain",
+      "destination": "/chains/robinhood-chain",
+      "permanent": true
+    },
+    {
+      "source": "/ko/pools/midas-rwa-usdc-robinhood-chain",
+      "destination": "/ko/chains/robinhood-chain",
+      "permanent": true
+    },
+    {
+      "source": "/pt/pools/midas-rwa-usdc-robinhood-chain",
+      "destination": "/pt/chains/robinhood-chain",
+      "permanent": true
+    },
+    {
+      "source": "/es/pools/midas-rwa-usdc-robinhood-chain",
+      "destination": "/es/chains/robinhood-chain",
+      "permanent": true
+    },
+    {
       "source": "/pools/morpho-blue-cbbtc-base",
       "destination": "/chains/base",
       "permanent": true
@@ -1288,26 +1308,6 @@
     },
     {
       "source": "/es/pools/renzo-ezeth-ethereum",
-      "destination": "/es/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/pools/sky-lending-usds-ethereum",
-      "destination": "/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/ko/pools/sky-lending-usds-ethereum",
-      "destination": "/ko/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/pt/pools/sky-lending-usds-ethereum",
-      "destination": "/pt/chains/ethereum",
-      "permanent": true
-    },
-    {
-      "source": "/es/pools/sky-lending-usds-ethereum",
       "destination": "/es/chains/ethereum",
       "permanent": true
     },
