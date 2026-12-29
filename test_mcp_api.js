@@ -17,7 +17,7 @@ async function runTests() {
     assert.strictEqual(getRes.status, 200, 'GET /api/mcp should return 200');
     const getData = await getRes.json();
     assert.strictEqual(getData.name, 'DeFi Garden Model Context Protocol (MCP) Server');
-    assert.strictEqual(getData.tools.length, 5, 'Should expose 5 MCP tools');
+    assert.strictEqual(getData.tools.length, 6, 'Should expose 6 MCP tools');
     assert.strictEqual(getData.endpoint, 'https://www.defi.garden/mcp');
     assert.deepStrictEqual(getData.transports, ['streamable-http']);
     console.log('  ✓ GET /api/mcp returns valid MCP metadata');
@@ -58,8 +58,8 @@ async function runTests() {
     assert.strictEqual(listRes.status, 200);
     const listData = await listRes.json();
     const toolNames = listData.result.tools.map(t => t.name);
-    assert.deepStrictEqual(toolNames.sort(), ['explain_rails', 'find_pools', 'forever_number', 'get_pool', 'get_pool_score'].sort());
-    console.log('  ✓ POST tools/list returns all 5 canonical data-backed tools');
+    assert.deepStrictEqual(toolNames.sort(), ['check_allocation', 'explain_rails', 'find_pools', 'forever_number', 'get_pool', 'get_pool_score'].sort());
+    console.log('  ✓ POST tools/list returns all 6 canonical data-backed tools');
 
     // Test 5: POST JSON-RPC tools/call find_pools
     const callYieldsRes = await fetch('http://localhost:8999/api/mcp', {

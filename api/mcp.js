@@ -6,11 +6,13 @@
 
 'use strict';
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { PERMISSIONED_PROJECT_LIST } = require('../permissioned-projects.js');
 const llama = require('../llama-endpoints.js');
 const { BLOCK_RATIO, FLAG_RATIO } = require('../tvl-ceiling.js');
+const { checkAllocation, INPUT_SCHEMA: CHECK_ALLOCATION_SCHEMA } = require('./_lib/check-allocation.js');
 
 // Every data file is read through a literal path.join(__dirname, '../data/<file>')
 // so Vercel's file tracer bundles it with the function. Do not build these paths
@@ -22,14 +24,32 @@ function readJsonSafe(read) {
 let _snapshot = null;
 function getSnapshot() {
   if (_snapshot) return _snapshot;
-  const raw = readJsonSafe(() => fs.readFileSync(path.join(__dirname, '../data/pools-snapshot.json'), 'utf8'));
+  let snapshotId = null;
+  const raw = readJsonSafe(() => {
+    const text = fs.readFileSync(path.join(__dirname, '../data/pools-snapshot.json'), 'utf8');
+    snapshotId = 'sha256:' + crypto.createHash('sha256').update(text).digest('hex');
+    return text;
+  });
   const meta = readJsonSafe(() => fs.readFileSync(path.join(__dirname, '../data/pools-snapshot-meta.json'), 'utf8'));
   const pools = raw ? (raw.pools || raw.data || []) : [];
   const asOf = (raw && raw.generatedAt) || (meta && meta.generatedAt) || null;
   // Only cache a successful load so a transient read failure can recover.
   const tvlCheck = readJsonSafe(() => fs.readFileSync(path.join(__dirname, '../data/tvl-check.json'), 'utf8'));
-  if (raw) _snapshot = { pools, asOf, tvlCheck };
-  return { pools, asOf, tvlCheck };
+  if (raw) _snapshot = { pools, asOf, tvlCheck, snapshotId };
+  return { pools, asOf, tvlCheck, snapshotId };
+}
+
+/** Lets a caller recheck an answer. The public snapshot file is byte-identical to
+ *  the one read here, but each daily build replaces it, so the hash can only be
+ *  confirmed until then; DefiLlama's chart keeps the pool's history after that. */
+function receiptFor(snapshot, poolId) {
+  const receipt = {
+    snapshot_id: snapshot.snapshotId,
+    snapshot_url: "https://www.defi.garden/data/pools-snapshot.json",
+    how_to_check: "SHA-256 of the file at snapshot_url equals snapshot_id until the next daily build replaces it."
+  };
+  if (poolId) receipt.pool_history_url = llama.YIELDS_BASE + "/chart/" + poolId;
+  return receipt;
 }
 
 /** Forecast status sentence. Track-record numbers live ONLY on /forecast-accuracy (owner decision 2026-10-25). */
@@ -48,7 +68,7 @@ const TRUST_RAILS = {
   }
 };
 
-const SERVER_VERSION = "0.3.0";
+const SERVER_VERSION = "0.4.0";
 const SUPPORTED_PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26"];
 const ENDPOINT = "https://www.defi.garden/mcp";
 
@@ -89,6 +109,11 @@ const MCP_TOOLS = [
         chain: { type: "string", description: "Optional blockchain filter used with asset (e.g. 'Base', 'Ethereum')" }
       }
     }
+  },
+  {
+    name: "check_allocation",
+    description: "Check one planned deposit before making it. Send the pool, the USD amount, your own limits (max per pool, max per protocol, minimum TVL, max share of the pool) and current positions; returns allow or deny with a reason for every failed check. Denies when data is missing, stale or unconfirmed. Advisory: the wallet must enforce it.",
+    inputSchema: CHECK_ALLOCATION_SCHEMA
   },
   {
     name: "forever_number",
@@ -148,7 +173,7 @@ function notInSnapshotMessage(id) {
   return `Pool id "${id}" is not in DeFi Garden's railed snapshot (pools below the $100K TVL floor, blocked by the TVL ceiling, or otherwise untracked are excluded).`;
 }
 
-function handleToolCall(name, args, pools, tvlCheck) {
+function handleToolCall(name, args, pools, tvlCheck, asOf) {
   args = args || {};
   const unconfirmed = new Set(((tvlCheck && tvlCheck.flagged) || []).map(r => r.project));
 
@@ -312,6 +337,18 @@ function handleToolCall(name, args, pools, tvlCheck) {
     };
     if (candidates) result.candidates = candidates;
     return result;
+  }
+
+  if (name === "check_allocation") {
+    return checkAllocation(args, {
+      pools,
+      asOf,
+      nowMs: Date.now(),
+      rails: TRUST_RAILS,
+      totalApyOf,
+      isRestricted: p => PERMISSIONED_PROJECT_LIST.has(String(p.project || '').toLowerCase()),
+      isUnconfirmed: p => unconfirmed.has(p.project)
+    });
   }
 
   if (name === "forever_number") {
@@ -478,8 +515,10 @@ module.exports = function handleMcpRequest(req, res) {
         const params = rpcReq.params || {};
         const snapshot = getSnapshot();
         try {
-          const result = handleToolCall(params.name, params.arguments, snapshot.pools, snapshot.tvlCheck);
-          const payload = Object.assign({ as_of: snapshot.asOf }, result);
+          const result = handleToolCall(params.name, params.arguments, snapshot.pools, snapshot.tvlCheck, snapshot.asOf);
+          // get_pool returns the id as `pool`, get_pool_score as `pool_id`, check_allocation nests it.
+          const poolId = typeof result.pool === 'string' ? result.pool : result.pool_id || (result.pool && result.pool.pool_id);
+          const payload = Object.assign({ as_of: snapshot.asOf }, result, { receipt: receiptFor(snapshot, poolId) });
           send(res, 200, {
             jsonrpc: "2.0",
             id: id,

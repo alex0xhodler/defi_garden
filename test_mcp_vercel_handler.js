@@ -19,7 +19,7 @@ const path = require('path');
 const { EventEmitter } = require('events');
 
 const HANDLER_PATH = path.join(__dirname, 'api', 'mcp.js');
-const EXPECTED_TOOLS = ['find_pools', 'get_pool', 'get_pool_score', 'forever_number', 'explain_rails'];
+const EXPECTED_TOOLS = ['find_pools', 'get_pool', 'get_pool_score', 'check_allocation', 'forever_number', 'explain_rails'];
 const OPEN_ACCESS = 'Open access (not on our restricted list; protocol terms and regional limits may apply)';
 
 let passed = 0;

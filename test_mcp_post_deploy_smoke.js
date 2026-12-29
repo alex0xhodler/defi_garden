@@ -20,7 +20,7 @@
 'use strict';
 
 const BASE_URL = String(process.argv[2] || process.env.SMOKE_BASE_URL || 'https://www.defi.garden').replace(/\/+$/, '');
-const EXPECTED_TOOLS = ['find_pools', 'get_pool', 'get_pool_score', 'forever_number', 'explain_rails'];
+const EXPECTED_TOOLS = ['find_pools', 'get_pool', 'get_pool_score', 'check_allocation', 'forever_number', 'explain_rails'];
 const MCP_HEADERS = { 'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream' };
 
 class Failure extends Error {}
