@@ -74,6 +74,7 @@ docs/outcome/
 /data/pools-snapshot.json
 /data/pools-snapshot-meta.json
 /data/tvl-check.json
+/data/loan-collateral.json
 /data/landing-pools.json
 /data/pool-pages.json
 /data/protocol-pages.json

@@ -31,7 +31,7 @@
     },
     {
       "name": "check_allocation",
-      "description": "Check one planned deposit before making it. Send the pool, the USD amount, your own limits (max per pool, max per protocol, minimum TVL, max share of the pool) and current positions; returns allow or deny with a reason for every failed check. Denies when data is missing, stale or unconfirmed. Advisory: the wallet must enforce it."
+      "description": "Check one planned deposit before making it. Send the pool, the USD amount, your own limits (max per pool, max per protocol, minimum TVL, max share of the pool, max share locked as loan collateral) and current positions; returns allow or deny with a reason for every failed check. Denies when data is missing, stale or unconfirmed. Advisory: the wallet must enforce it."
     },
     {
       "name": "forever_number",

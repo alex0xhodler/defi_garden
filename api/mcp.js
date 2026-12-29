@@ -35,8 +35,10 @@ function getSnapshot() {
   const asOf = (raw && raw.generatedAt) || (meta && meta.generatedAt) || null;
   // Only cache a successful load so a transient read failure can recover.
   const tvlCheck = readJsonSafe(() => fs.readFileSync(path.join(__dirname, '../data/tvl-check.json'), 'utf8'));
-  if (raw) _snapshot = { pools, asOf, tvlCheck, snapshotId };
-  return { pools, asOf, tvlCheck, snapshotId };
+  const loans = readJsonSafe(() => fs.readFileSync(path.join(__dirname, '../data/loan-collateral.json'), 'utf8'));
+  const loanCollateral = (loans && loans.pools) || {};
+  if (raw) _snapshot = { pools, asOf, tvlCheck, snapshotId, loanCollateral };
+  return { pools, asOf, tvlCheck, snapshotId, loanCollateral };
 }
 
 /** Lets a caller recheck an answer. The public snapshot file is byte-identical to
@@ -112,7 +114,7 @@ const MCP_TOOLS = [
   },
   {
     name: "check_allocation",
-    description: "Check one planned deposit before making it. Send the pool, the USD amount, your own limits (max per pool, max per protocol, minimum TVL, max share of the pool) and current positions; returns allow or deny with a reason for every failed check. Denies when data is missing, stale or unconfirmed. Advisory: the wallet must enforce it.",
+    description: "Check one planned deposit before making it. Send the pool, the USD amount, your own limits (max per pool, max per protocol, minimum TVL, max share of the pool, max share locked as loan collateral) and current positions; returns allow or deny with a reason for every failed check. Denies when data is missing, stale or unconfirmed. Advisory: the wallet must enforce it.",
     inputSchema: CHECK_ALLOCATION_SCHEMA
   },
   {
@@ -173,7 +175,7 @@ function notInSnapshotMessage(id) {
   return `Pool id "${id}" is not in DeFi Garden's railed snapshot (pools below the $100K TVL floor, blocked by the TVL ceiling, or otherwise untracked are excluded).`;
 }
 
-function handleToolCall(name, args, pools, tvlCheck, asOf) {
+function handleToolCall(name, args, { pools, asOf, tvlCheck, loanCollateral }) {
   args = args || {};
   const unconfirmed = new Set(((tvlCheck && tvlCheck.flagged) || []).map(r => r.project));
 
@@ -245,6 +247,7 @@ function handleToolCall(name, args, pools, tvlCheck, asOf) {
       exposure: pool.exposure,
       ilRisk: pool.ilRisk,
       tvlUnconfirmed: unconfirmed.has(pool.project),
+      loanCollateral: loanCollateral[pool.pool] || null,
       anomalous,
       reason: anomalous ? `Total APY (${totalApy.toFixed(2)}%) exceeds ${TRUST_RAILS.apy_sanity_limit_percent}% sanity limit.` : null,
       belowMinTvl,
@@ -305,6 +308,7 @@ function handleToolCall(name, args, pools, tvlCheck, asOf) {
       chain: pool.chain,
       tvl_usd: pool.tvlUsd,
       tvl_unconfirmed: unconfirmed.has(pool.project),
+      loan_collateral: loanCollateral[pool.pool] || null,
       current_apy: {
         total: totalApy,
         base: pool.apyBase || 0,
@@ -347,7 +351,8 @@ function handleToolCall(name, args, pools, tvlCheck, asOf) {
       rails: TRUST_RAILS,
       totalApyOf,
       isRestricted: p => PERMISSIONED_PROJECT_LIST.has(String(p.project || '').toLowerCase()),
-      isUnconfirmed: p => unconfirmed.has(p.project)
+      isUnconfirmed: p => unconfirmed.has(p.project),
+      loanCollateralPct: p => (loanCollateral[p.pool] ? loanCollateral[p.pool].sharePct : null)
     });
   }
 
@@ -515,7 +520,7 @@ module.exports = function handleMcpRequest(req, res) {
         const params = rpcReq.params || {};
         const snapshot = getSnapshot();
         try {
-          const result = handleToolCall(params.name, params.arguments, snapshot.pools, snapshot.tvlCheck, snapshot.asOf);
+          const result = handleToolCall(params.name, params.arguments, snapshot);
           // get_pool returns the id as `pool`, get_pool_score as `pool_id`, check_allocation nests it.
           const poolId = typeof result.pool === 'string' ? result.pool : result.pool_id || (result.pool && result.pool.pool_id);
           const payload = Object.assign({ as_of: snapshot.asOf }, result, { receipt: receiptFor(snapshot, poolId) });

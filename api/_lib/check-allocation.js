@@ -13,7 +13,8 @@ const LIMITS = {
   max_per_pool_usd: 'Most USD the caller will hold in this pool, existing position included',
   max_per_protocol_usd: 'Most USD the caller will hold across one protocol, existing positions included',
   min_tvl_usd: "Smallest pool TVL the caller accepts (DeFi Garden's $100K floor always applies)",
-  max_share_of_pool_pct: "Largest share of the pool's TVL, after the deposit, the caller will own"
+  max_share_of_pool_pct: "Largest share of the pool's TVL, after the deposit, the caller will own",
+  max_loan_collateral_pct: 'Largest share of the pool\'s token that may be locked as loan collateral on Morpho. Denies pools where we do not measure it'
 };
 const NOT_CHECKED = [
   'smart-contract, oracle, governance and bridge risk',
@@ -74,7 +75,8 @@ function findInvalid(args) {
 }
 
 /** ctx: { pools, asOf, nowMs, rails: {min_tvl_usd, apy_sanity_limit_percent},
- *         totalApyOf(pool), isRestricted(pool), isUnconfirmed(pool) } */
+ *         totalApyOf(pool), isRestricted(pool), isUnconfirmed(pool),
+ *         loanCollateralPct(pool) -> number, or null when not measured } */
 function checkAllocation(args, ctx) {
   const invalid = findInvalid(args);
   if (invalid) return { error: 'invalid_argument', message: invalid };
@@ -142,6 +144,11 @@ function checkAllocation(args, ctx) {
     const share = inPool / (tvl + args.amount_usd) * 100;
     add('max_share_of_pool_pct', 'caller', share <= limits.max_share_of_pool_pct, Math.round(share * 10000) / 10000, limits.max_share_of_pool_pct,
       'You would own a larger share of the pool than your limit.');
+  }
+  if (limits.max_loan_collateral_pct !== undefined) {
+    const pct = ctx.loanCollateralPct(pool);
+    add('max_loan_collateral_pct', 'caller', pct !== null && pct <= limits.max_loan_collateral_pct, pct, limits.max_loan_collateral_pct,
+      pct === null ? 'We do not measure loan collateral for this pool.' : 'More of this token is locked as loan collateral than you accept.');
   }
   return finish({ pool_id: pool.pool, project: pool.project, chain: pool.chain, symbol: pool.symbol, tvl_usd: tvl, total_apy: apy });
 }
