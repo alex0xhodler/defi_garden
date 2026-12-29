@@ -91,15 +91,17 @@ async function main() {
     }
     assert.ok(!fs.existsSync(path.join(dir, 'pools', 'chain', 'ton.json')));
   });
-  test('the meta file carries the verdict', () => {
-    assert.deepStrictEqual(names(read('pools-snapshot-meta.json').tvlCheck.blocked), ['dedust']);
+  test('the verdict has its own published file, clear of the meta file the scoring step rewrites', () => {
+    assert.deepStrictEqual(names(read('tvl-check.json').blocked), ['dedust']);
+    assert.ok(!('tvlCheck' in read('pools-snapshot-meta.json')));
+    assert.match(fs.readFileSync(path.join(__dirname, 'scripts', 'site-outputs.txt'), 'utf8'), /^data\/tvl-check\.json$/m);
   });
 
   console.log('MCP');
   const realRead = fs.readFileSync;
   fs.readFileSync = function (p, ...rest) {
     const base = path.basename(String(p));
-    return realRead.call(this, /^pools-snapshot(-meta)?\.json$/.test(base) ? file(base) : p, ...rest);
+    return realRead.call(this, /^(pools-snapshot(-meta)?|tvl-check)\.json$/.test(base) ? file(base) : p, ...rest);
   };
   const handler = require('./api/mcp.js');
   const call = (name, args) => new Promise(resolve => {
@@ -134,17 +136,17 @@ async function main() {
   });
 
   console.log('browser live-feed fallback');
-  const meta = read('pools-snapshot-meta.json');
+  const verdict = read('tvl-check.json');
   test('the degen plan would pick the fake pool without the rail, and not with it', () => {
     const picks = list => planner.curatePools(list, 'degen', 5).map(p => p.project);
     assert.ok(picks(POOLS).includes('dedust'), 'fixture no longer reproduces the defect');
-    const safe = picks(rails.dropBlockedProjects(POOLS, meta));
+    const safe = picks(rails.dropBlockedProjects(POOLS, verdict));
     assert.strictEqual(safe[0], 'uniswap-v3');
     assert.ok(!safe.includes('dedust'));
   });
-  test('no meta, or meta from before this rail, leaves the list unchanged', () => {
+  test('a missing or malformed verdict leaves the list unchanged', () => {
     assert.strictEqual(rails.dropBlockedProjects(POOLS, null), POOLS);
-    assert.strictEqual(rails.dropBlockedProjects(POOLS, { schemaVersion: 1 }), POOLS);
+    assert.strictEqual(rails.dropBlockedProjects(POOLS, {}), POOLS);
   });
   test('every browser read of the live /pools feed goes through the rail', () => {
     for (const f of ['app.js', 'planner.js', 'landing.js']) {

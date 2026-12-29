@@ -22,9 +22,9 @@
  *     never hide flagged). This generator therefore filters on TVL only.
  *   - TVL ceiling (tvl-ceiling.js): projects whose pools add up to an impossible
  *     multiple of the protocol's own total are dropped before ANYTHING is
- *     written, the SEO transient included. The verdict ships in
- *     pools-snapshot-meta.json (`tvlCheck`), so clients that fall back to the
- *     live feed can drop the same projects.
+ *     written, the SEO transient included. The verdict ships in its own file,
+ *     data/tvl-check.json, so clients that fall back to the live feed can drop
+ *     the same projects. Not in the meta file: the scoring step rewrites that.
  *
  * The 13 used fields were re-derived by grepping `pool.<field>` accesses across
  * app.js / planner.js / PoolDetail.js (2026-07-14) and match 058 §0 exactly:
@@ -133,7 +133,7 @@ function normalizeSnapshotContent(content) {
 
 /** Build the complete set of intended output files ({ absPath, content }) from
  * the railed pools. `paths` describes the output tree under a resolved outDir. */
-function buildFiles(railedPools, generatedAt, paths, tvlCheck) {
+function buildFiles(railedPools, generatedAt, paths) {
   const files = [];
 
   // Full snapshot.
@@ -149,7 +149,6 @@ function buildFiles(railedPools, generatedAt, paths, tvlCheck) {
     count: railedPools.length,
     bytes: Buffer.byteLength(snapshotContent, 'utf8')
   };
-  if (tvlCheck) meta.tvlCheck = tvlCheck;
   files.push({ absPath: paths.meta, content: JSON.stringify(meta) });
 
   // Per-chain slices (keyed by slugified pool.chain) and per-token slices
@@ -227,7 +226,7 @@ function generateSnapshot(rawPools, outDir, generatedAt, opts) {
   const paths = resolvePaths(outDir);
   const railed = (rawPools || []).filter(isRailedIn).map(projectPool);
 
-  const built = buildFiles(railed, generatedAt, paths, opts.tvlCheck);
+  const built = buildFiles(railed, generatedAt, paths);
   const snapshotContent = built.files[0].content;
   const bytes = Buffer.byteLength(snapshotContent, 'utf8');
 
@@ -354,7 +353,11 @@ async function main() {
   }
 
   const generatedAt = new Date().toISOString();
-  const result = generateSnapshot(pools, outDir, generatedAt, { tvlCheck });
+  const result = generateSnapshot(pools, outDir, generatedAt);
+  if (tvlCheck) {
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, 'tvl-check.json'), JSON.stringify(tvlCheck));
+  }
 
   if (!result.changed) {
     console.log(`♻️  No data change — kept committed snapshot (${result.count} railed pools). Nothing written.`);

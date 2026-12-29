@@ -27,7 +27,7 @@ function getSnapshot() {
   const pools = raw ? (raw.pools || raw.data || []) : [];
   const asOf = (raw && raw.generatedAt) || (meta && meta.generatedAt) || null;
   // Only cache a successful load so a transient read failure can recover.
-  const tvlCheck = (meta && meta.tvlCheck) || null;
+  const tvlCheck = readJsonSafe(() => fs.readFileSync(path.join(__dirname, '../data/tvl-check.json'), 'utf8'));
   if (raw) _snapshot = { pools, asOf, tvlCheck };
   return { pools, asOf, tvlCheck };
 }

@@ -460,17 +460,6 @@ const TokenBadgeLogo = React.memo(({ token }) => {
 const APY_SANITY_LIMIT = 1000;
 const DEFAULT_MIN_TVL = 100000; // $100K default floor
 
-// Freshness is deliberately not checked: a stale meta still names the projects
-// the TVL ceiling blocked (see trust-rails.js dropBlockedProjects). null on failure.
-const fetchSnapshotMeta = async () => {
-  try {
-    const res = await fetch('/data/pools-snapshot-meta.json');
-    return res.ok ? await res.json() : null;
-  } catch (_) {
-    return null;
-  }
-};
-
 // Shape gate for a `?pool=` id before it is ever reflected into a fetch path
 // (spec 216) — the SAME shape check generate-pool-pages.js's UUID_RE uses to
 // decide which deep-linked ids are worth resolving a paint artifact for. A
@@ -1084,7 +1073,7 @@ function App() {
         }
       } catch (_) {}
 
-      setPools(window.TRUST_RAILS.dropBlockedProjects(data.data || [], await fetchSnapshotMeta()));
+      setPools(window.TRUST_RAILS.dropBlockedProjects(data.data || [], await window.TRUST_RAILS.fetchTvlCheck()));
       Analytics.trackPerformance('data_load_time', Date.now() - startTime, {
         pools_count: data.data?.length || 0,
         source: 'live'
@@ -1252,7 +1241,7 @@ function App() {
           }
         } catch (_) {}
 
-        setPools(window.TRUST_RAILS.dropBlockedProjects(data.data || [], await fetchSnapshotMeta()));
+        setPools(window.TRUST_RAILS.dropBlockedProjects(data.data || [], await window.TRUST_RAILS.fetchTvlCheck()));
       } catch (err) {
         // Keep the snapshot pools; they're all >= $10M so nothing regresses.
         console.error('Escape-hatch live refetch failed:', err);

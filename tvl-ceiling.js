@@ -15,7 +15,7 @@
  * tokenized funds (BlackRock BUIDL, Franklin Templeton, ...) at $0 there.
  *
  * PURE: no network, no fs, no clock. generate-pools-snapshot.js applies it at
- * build time and publishes the verdict in data/pools-snapshot-meta.json.
+ * build time and publishes the verdict in data/tvl-check.json.
  */
 'use strict';
 
