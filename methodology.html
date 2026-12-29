@@ -252,6 +252,7 @@
         <p>These safeguards apply to what DeFi Garden displays and are never relaxed to make a number look better.</p>
         <ul>
             <li><strong>$100K TVL floor.</strong> Pools below $100,000 in TVL are not in the working data set and are not shown by default.</li>
+            <li><strong>TVL ceiling.</strong> If a project's pools add up to 100 times or more of the protocol's own total TVL on DefiLlama, we treat it as a data error and drop all of that project's pools. When DefiLlama has no protocol total, we cannot run this check.</li>
             <li><strong>1,000% APY sanity limit.</strong> A pool whose total APY (base plus reward) exceeds 1,000% is treated as anomalous: it is flagged with a warning, sorted below every sane pool, and excluded from scored pool pages and from the track record.</li>
             <li><strong>Anomaly flags.</strong> Unusual rates and sub-floor pools are marked explicitly, never hidden inside a score.</li>
             <li><strong>Access labels.</strong> Pool pages state whether a pool is open access or restricted (KYC, accredited or qualified purchasers only), using a maintained list of permissioned projects.</li>

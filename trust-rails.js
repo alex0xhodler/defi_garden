@@ -53,10 +53,25 @@
         return '$' + n.toLocaleString('en-US');
     }
 
+    /**
+     * TVL ceiling for the live-feed fallbacks. The snapshot is already clean;
+     * this drops the projects that build blocked (tvl-ceiling.js) when a page
+     * reads DefiLlama directly. `meta` is data/pools-snapshot-meta.json; without
+     * it the list is returned unchanged.
+     */
+    function dropBlockedProjects(pools, meta) {
+        var rows = (meta && meta.tvlCheck && meta.tvlCheck.blocked) || [];
+        if (!rows.length || !Array.isArray(pools)) return pools;
+        var blocked = {};
+        rows.forEach(function (r) { if (r && r.project) blocked['p:' + r.project] = true; });
+        return pools.filter(function (p) { return !(p && blocked['p:' + p.project]); });
+    }
+
     var TRUST_RAILS = {
         APY_SANITY_LIMIT: APY_SANITY_LIMIT,
         DEFAULT_MIN_TVL: DEFAULT_MIN_TVL,
-        formatTvlFloor: formatTvlFloor
+        formatTvlFloor: formatTvlFloor,
+        dropBlockedProjects: dropBlockedProjects
     };
 
     if (typeof module !== 'undefined' && module.exports) {

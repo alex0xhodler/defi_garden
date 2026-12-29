@@ -198,11 +198,13 @@
   }
 
   function fetchFullPoolIndex() {
+    var snapshotMeta = null; // kept even when stale: tryLive() still needs its blocked list
     var trySnapshot = function () {
       return fetch('/data/pools-snapshot-meta.json')
         .then(function (res) { if (!res.ok) throw new Error('meta ' + res.status); return res.json(); })
         .then(function (meta) {
           if (!meta || meta.schemaVersion !== 1) throw new Error('meta schema');
+          snapshotMeta = meta;
           var age = Date.now() - new Date(meta.generatedAt).getTime();
           if (!(age >= 0) || age > SNAPSHOT_MAX_AGE_MS) throw new Error('meta stale');
           return fetch('/data/pools-snapshot.json');
@@ -221,7 +223,7 @@
         .then(function (res) { if (!res.ok) throw new Error('pools ' + res.status); return res.json(); })
         .then(function (body) {
           var arr = body && (body.data || body);
-          return Array.isArray(arr) ? arr : [];
+          return window.TRUST_RAILS.dropBlockedProjects(Array.isArray(arr) ? arr : [], snapshotMeta);
         });
     };
 

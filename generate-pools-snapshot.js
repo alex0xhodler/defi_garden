@@ -20,6 +20,11 @@
  *     the FE's demote + ⚠-flag + force-High-risk logic stays client-side and
  *     needs the flagged pools present to do its job (058 §5: ship flags through,
  *     never hide flagged). This generator therefore filters on TVL only.
+ *   - TVL ceiling (tvl-ceiling.js): projects whose pools add up to an impossible
+ *     multiple of the protocol's own total are dropped before ANYTHING is
+ *     written, the SEO transient included. The verdict ships in
+ *     pools-snapshot-meta.json (`tvlCheck`), so clients that fall back to the
+ *     live feed can drop the same projects.
  *
  * The 13 used fields were re-derived by grepping `pool.<field>` accesses across
  * app.js / planner.js / PoolDetail.js (2026-07-14) and match 058 §0 exactly:
@@ -39,6 +44,7 @@
  *   node generate-pools-snapshot.js                    # fetch live, write ./data
  *   node generate-pools-snapshot.js --out /tmp/scratch # write everything under /tmp/scratch
  *   node generate-pools-snapshot.js --fixture f.json   # offline: read pools from disk
+ *     (add --protocols-fixture p.json to run the TVL ceiling check offline too)
  */
 
 const fs = require('fs');
@@ -46,7 +52,9 @@ const path = require('path');
 const https = require('https');
 
 // DefiLlama URLs live in llama-endpoints.js (env: LLAMA_YIELDS_BASE / LLAMA_PRO_API_KEY).
-const YIELDS_API = require('./llama-endpoints.js').pools();
+const llama = require('./llama-endpoints.js');
+const { checkTvl, dropBlocked } = require('./tvl-ceiling.js');
+const YIELDS_API = llama.pools();
 
 // TRUST RAILS — mirrored VERBATIM from app.js:729-730. Never relax here.
 const APY_SANITY_LIMIT = 1000;        // total APY above this = anomalous (KEPT + flagged client-side)
@@ -125,7 +133,7 @@ function normalizeSnapshotContent(content) {
 
 /** Build the complete set of intended output files ({ absPath, content }) from
  * the railed pools. `paths` describes the output tree under a resolved outDir. */
-function buildFiles(railedPools, generatedAt, paths) {
+function buildFiles(railedPools, generatedAt, paths, tvlCheck) {
   const files = [];
 
   // Full snapshot.
@@ -141,6 +149,7 @@ function buildFiles(railedPools, generatedAt, paths) {
     count: railedPools.length,
     bytes: Buffer.byteLength(snapshotContent, 'utf8')
   };
+  if (tvlCheck) meta.tvlCheck = tvlCheck;
   files.push({ absPath: paths.meta, content: JSON.stringify(meta) });
 
   // Per-chain slices (keyed by slugified pool.chain) and per-token slices
@@ -218,7 +227,7 @@ function generateSnapshot(rawPools, outDir, generatedAt, opts) {
   const paths = resolvePaths(outDir);
   const railed = (rawPools || []).filter(isRailedIn).map(projectPool);
 
-  const built = buildFiles(railed, generatedAt, paths);
+  const built = buildFiles(railed, generatedAt, paths, opts.tvlCheck);
   const snapshotContent = built.files[0].content;
   const bytes = Buffer.byteLength(snapshotContent, 'utf8');
 
@@ -257,25 +266,46 @@ function generateSnapshot(rawPools, outDir, generatedAt, opts) {
 }
 
 // --- IO layer (only runs as a script) --------------------------------------
-function fetchPoolData() {
+function fetchJson(url) {
   return new Promise((resolve, reject) => {
-    https.get(YIELDS_API, (res) => {
+    https.get(url, (res) => {
       let data = '';
       res.on('data', (c) => { data += c; });
       res.on('end', () => {
         try {
-          const json = JSON.parse(data);
-          resolve(json.data || json);
+          resolve(JSON.parse(data));
         } catch (e) { reject(new Error('parse failed: ' + e.message)); }
       });
     }).on('error', (e) => reject(new Error('API request failed: ' + e.message)));
   });
 }
 
+async function fetchPoolData() {
+  const json = await fetchJson(YIELDS_API);
+  return json.data || json;
+}
+
+// Fails the build rather than publishing unchecked TVL: production then keeps
+// serving yesterday's snapshot, the same outcome as a red DefiLlama canary.
+const MIN_PROTOCOLS = 1000;
+async function fetchProtocols() {
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const list = await fetchJson(llama.protocols());
+      if (Array.isArray(list) && list.length >= MIN_PROTOCOLS) return list;
+      lastErr = new Error('unexpected /protocols response');
+    } catch (e) { lastErr = e; }
+    await new Promise(r => setTimeout(r, attempt * 3000));
+  }
+  throw new Error('TVL ceiling check needs /protocols: ' + lastErr.message);
+}
+
 function parseArgs(argv) {
-  const args = { fixture: process.env.POOLS_FIXTURE || null, out: null, seoOut: process.env.SEO_OUT || null };
+  const args = { fixture: process.env.POOLS_FIXTURE || null, protocolsFixture: null, out: null, seoOut: process.env.SEO_OUT || null };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--fixture') args.fixture = argv[++i];
+    else if (argv[i] === '--protocols-fixture') args.protocolsFixture = argv[++i];
     else if (argv[i] === '--out') args.out = argv[++i];
     else if (argv[i] === '--seo-out') args.seoOut = argv[++i];
   }
@@ -299,6 +329,20 @@ async function main() {
   }
   console.log(`✅ ${pools.length} pools fetched`);
 
+  // A pools fixture without a protocols fixture stays fully offline and unchecked.
+  let tvlCheck = null;
+  const protocols = args.protocolsFixture
+    ? JSON.parse(fs.readFileSync(args.protocolsFixture, 'utf8'))
+    : (args.fixture ? null : await fetchProtocols());
+  if (protocols) {
+    tvlCheck = checkTvl(pools.filter(isRailedIn), protocols);
+    const before = pools.length;
+    pools = dropBlocked(pools, tvlCheck);
+    const describe = r => `${r.project} (${r.ratio}x, ${r.pools} pools)`;
+    if (tvlCheck.blocked.length) console.warn(`🚫 TVL ceiling dropped ${before - pools.length} pools: ${tvlCheck.blocked.map(describe).join(', ')}`);
+    if (tvlCheck.flagged.length) console.warn(`⚠️  TVL unconfirmed: ${tvlCheck.flagged.map(describe).join(', ')}`);
+  }
+
   // 112: also emit a $1000-floored RAW-pool transient (full fields preserved,
   // a provable superset of every pool the 3 SEO generators consume) so ONE CI
   // fetch feeds the committed $10M snapshot AND all three generators. Scratch
@@ -310,7 +354,7 @@ async function main() {
   }
 
   const generatedAt = new Date().toISOString();
-  const result = generateSnapshot(pools, outDir, generatedAt);
+  const result = generateSnapshot(pools, outDir, generatedAt, { tvlCheck });
 
   if (!result.changed) {
     console.log(`♻️  No data change — kept committed snapshot (${result.count} railed pools). Nothing written.`);

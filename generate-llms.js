@@ -53,6 +53,7 @@ const { APY_SANITY_LIMIT, DEFAULT_MIN_TVL: MIN_TVL_USD, formatTvlFloor } = requi
 // The MCP tool list is read from the Vercel function that actually serves /mcp
 // (production is Vercel only; nothing under edge/ runs there).
 const { MCP_TOOLS } = require('./api/mcp.js');
+const { BLOCK_RATIO } = require('./tvl-ceiling.js');
 
 /**
  * URL for a single pool row (spec 166). Deep-links to pool-detail —
@@ -656,6 +657,7 @@ function buildAgentEndpointsSection(meta) {
   lines.push('- Methodology: four pillars — yield stability, sustainability, capital stickiness and exit liquidity, each shown as a High / Medium / Low tier. Bands AAA / AA / A / BBB / HIGH RISK are DeFi Garden\'s own model output, not a credit rating from a registered credit rating agency. Details: https://www.defi.garden/methodology');
   lines.push('- Experimental 14-day forecast bands: a 14-day yield range (low / central / high); not yet shown to be more accurate than assuming today\'s rate holds.');
   lines.push('- Verified rails: pools below $100K TVL or with total APY > 1000% are strictly disqualified.');
+  lines.push(`- TVL ceiling: a project whose pools add up to ${BLOCK_RATIO}x or more of the protocol\'s own total TVL on DefiLlama is dropped as a data error.`);
   lines.push('');
 
   lines.push('## API & MCP');

@@ -4724,12 +4724,13 @@
       // and rationale as app.js; the old 15-min gate left this fast path dead
       // ~85–90% of the day so bare `/` sessions paid the slow live fetch.
       var SNAPSHOT_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+      var snapshotMeta = null; // kept even when stale: goLive() still needs its blocked list
       function goLive() {
         fetch(window.LLAMA_ENDPOINTS.pools())
           .then(function (r) { return r.json(); })
           .then(function (j) {
             if (!alive) return;
-            setPools((j && j.data) || []);
+            setPools(window.TRUST_RAILS.dropBlockedProjects((j && j.data) || [], snapshotMeta));
             setLoadStatus('ready');
           })
           .catch(function () { if (alive) setLoadStatus('error'); });
@@ -4740,6 +4741,7 @@
           .then(function (r) { if (!r.ok) throw new Error('meta'); return r.json(); })
           .then(function (meta) {
             if (!meta || meta.schemaVersion !== 1) throw new Error('meta invalid');
+            snapshotMeta = meta;
             var age = Date.now() - new Date(meta.generatedAt).getTime();
             if (!(age >= 0) || age > SNAPSHOT_MAX_AGE_MS) throw new Error('stale');
             return fetch('/data/pools-snapshot.json');
