@@ -32,6 +32,7 @@ function serve(asOf) {
     'pools-snapshot-meta.json': JSON.stringify({ generatedAt: asOf }),
     'tvl-check.json': JSON.stringify({ blocked: [], flagged: [{ project: 'odd-lender' }], unknownProjects: 1 })
   };
+  files['loan-collateral.json'] = JSON.stringify({ pools: { 'vault-a': { sharePct: 76 } } });
   const file = path.join(__dirname, 'api', 'mcp.js');
   delete require.cache[file];
   const handler = require(file);
@@ -77,6 +78,13 @@ async function main() {
   await test('minimum TVL and share of pool', async () => {
     await denies({ limits: { min_tvl_usd: 10000001 } }, 'caller:min_tvl_usd');
     await denies({ amount_usd: 200000, limits: { max_share_of_pool_pct: 1 } }, 'caller:max_share_of_pool_pct');
+  });
+
+  await test('loan collateral limit: over denies, under allows, not measured denies', async () => {
+    await denies({ limits: { max_loan_collateral_pct: 50 } }, 'caller:max_loan_collateral_pct');
+    assert.strictEqual((await check({ limits: { max_loan_collateral_pct: 80 } })).decision, 'allow');
+    const r = await denies({ pool_id: 'vault-b', limits: { max_loan_collateral_pct: 80 } }, 'caller:max_loan_collateral_pct');
+    assert.match(r.reasons[0], /do not measure/);
   });
 
   console.log('fails closed');

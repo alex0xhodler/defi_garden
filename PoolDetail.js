@@ -1597,6 +1597,29 @@ function renderChevronIcon() {
   );
 }
 
+// Static analytics pages: /pools/<slug> exists in four languages, /protocols/<slug>
+// in English and Korean. The manifests list only pages that were generated, so a
+// link is never shown for a page that does not exist.
+const POOL_PAGE_LANGS = ['en', 'ko', 'pt', 'es'];
+const PROTOCOL_PAGE_LANGS = ['en', 'ko'];
+let _poolExtrasPromise = null;
+function loadPoolExtras() {
+  if (!_poolExtrasPromise) {
+    const get = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    _poolExtrasPromise = Promise.all([
+      get('/data/pool-pages.json'), get('/data/protocol-pages.json'), get('/data/loan-collateral.json')
+    ]).then(([poolPages, protocolPages, loans]) => ({
+      poolPages: (poolPages && poolPages.pages) || [],
+      protocolPages: (protocolPages && protocolPages.pages) || [],
+      loans: (loans && loans.pools) || {}
+    }));
+  }
+  return _poolExtrasPromise;
+}
+function staticPageHref(section, slug, lang, langs) {
+  return (lang !== 'en' && langs.includes(lang) ? '/' + lang : '') + '/' + section + '/' + slug;
+}
+
 function PoolDetail({
   pool,
   sub,
@@ -1639,6 +1662,12 @@ function PoolDetail({
   // Spec 207 settle gate: whether the async 105 kpi-snapshot backfill (app.js)
   // has had time to land before we decide the pool truly has no rate history.
   const [historyLookupSettled, setHistoryLookupSettled] = useState(false);
+  const [extras, setExtras] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    loadPoolExtras().then((x) => { if (alive) setExtras(x); });
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     if (investmentAmount > 0) {
@@ -1680,6 +1709,10 @@ function PoolDetail({
       }, t ? t('backToSearch') : '← Back to Search')
     );
   }
+
+  const poolPage = extras && extras.poolPages.find((e) => e.pool === pool.pool);
+  const protocolPage = extras && extras.protocolPages.find((e) => e.project === pool.project);
+  const loan = extras && extras.loans[pool.pool];
 
   const totalApy = (pool.apyBase || 0) + (pool.apyReward || 0);
   const yields = calculateYields(investmentAmount, totalApy);
@@ -2333,6 +2366,33 @@ function PoolDetail({
               ? t('rateHistoryUnavailable')
               : "We don't have a rate history for this pool — we track rates day by day only for the largest pools, so there's nothing here to judge how steady this one has been. The rate above is live from DefiLlama."
           )
+        ),
+
+        // Analytics pages for this pool and its protocol, when they exist
+        (poolPage || protocolPage) && React.createElement('nav', {
+          className: 'pool-analytics-links',
+          'aria-label': tl('poolDetail.analyticsNav')
+        },
+          poolPage && React.createElement('a', {
+            className: 'pool-analytics-link',
+            href: staticPageHref('pools', poolPage.slug, lang, POOL_PAGE_LANGS)
+          },
+            React.createElement('span', { className: 'pool-analytics-link-title' }, tl('poolDetail.poolAnalytics') + ' →'),
+            React.createElement('span', { className: 'pool-analytics-link-hint' }, tl('poolDetail.poolAnalyticsHint'))
+          ),
+          protocolPage && React.createElement('a', {
+            className: 'pool-analytics-link',
+            href: staticPageHref('protocols', protocolPage.slug, lang, PROTOCOL_PAGE_LANGS)
+          },
+            React.createElement('span', { className: 'pool-analytics-link-title' }, tl('poolDetail.protocolAnalytics', protocolPage.name) + ' →'),
+            React.createElement('span', { className: 'pool-analytics-link-hint' }, tl('poolDetail.protocolAnalyticsHint', protocolPage.pools))
+          )
+        ),
+
+        // Share of the token locked as loan collateral (Morpho only)
+        loan && React.createElement('p', { className: 'pool-loan-collateral' },
+          tl('poolDetail.loanCollateral', loan.token, _formatNum(loan.sharePct), formatCurrency(loan.borrowedUsd)),
+          loan.borrowApyPct !== null && ' ' + tl('poolDetail.loanCollateralRate', _formatApy(loan.borrowApyPct))
         ),
 
         // Dedicated Underwriting Endorsement Strip (Certificate-Grade)
