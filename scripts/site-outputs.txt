@@ -19,7 +19,8 @@ data/pools
 data/pools-snapshot.json
 data/pools-snapshot-meta.json
 data/tvl-check.json
-data/loan-collateral.json
+# Optional: the glob matches nothing when the Morpho fetch failed. A plain name would fail the whole publish.
+data/loan-collateral*.json
 data/landing-pools.json
 data/pool-pages.json
 data/protocol-pages.json
