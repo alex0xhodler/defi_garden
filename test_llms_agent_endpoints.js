@@ -132,7 +132,7 @@ test('one shared inventory-derived API & MCP section is emitted by both builders
   const expectedRoutes = [];
   const expectedTools = mcpServer.MCP_TOOLS.map(tool => tool.name);
   assert.strictEqual(new Set(expectedTools).size, expectedTools.length, 'source MCP tool inventory must be unique');
-  assert.deepStrictEqual(expectedTools, ['find_pools', 'get_pool', 'get_pool_score', 'forever_number', 'explain_rails'],
+  assert.deepStrictEqual(expectedTools, ['find_pools', 'get_pool', 'get_pool_score', 'check_allocation', 'forever_number', 'explain_rails'],
     'positive control: the actual MCP inventory is the five tools api/mcp.js serves');
 
   const meta = {
