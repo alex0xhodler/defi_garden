@@ -49,3 +49,19 @@ test('a failed run removes the old file and exits non-zero', () => {
   assert.ok(!fs.existsSync(f('out.json')));
   fs.rmSync(dir, { recursive: true });
 });
+
+test('a missing file does not stop the publish, a present one is copied', () => {
+  // The copy loop from "Assemble site tree" in sitemap-update.yml, on this one entry.
+  const lines = fs.readFileSync(path.join(__dirname, 'scripts', 'site-outputs.txt'), 'utf8').split('\n')
+    .filter(l => l.startsWith('data/loan-collateral'));
+  assert.strictEqual(lines.length, 1);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'publish-'));
+  fs.mkdirSync(path.join(dir, 'data'));
+  const copy = () => spawnSync('bash', ['-e', '-o', 'pipefail', '-c',
+    'shopt -s nullglob; for p in ' + lines[0] + '; do mkdir -p out/data; rsync -a "$p" out/data/; done'], { cwd: dir });
+  assert.strictEqual(copy().status, 0);
+  fs.writeFileSync(path.join(dir, 'data', 'loan-collateral.json'), '{}');
+  assert.strictEqual(copy().status, 0);
+  assert.ok(fs.existsSync(path.join(dir, 'out/data/loan-collateral.json')));
+  fs.rmSync(dir, { recursive: true });
+});
