@@ -1,0 +1,39 @@
+name: 'Weekly reality check'
+
+# Compares a random sample of the live snapshot with the protocols' own APIs and
+# appends the result, misses included, to data/reality-checks.json. The next daily
+# "Build & Publish Site" run puts it on www.defi.garden.
+on:
+  schedule:
+    # Monday 05:00 UTC, after the 02:00 daily build, so the snapshot is fresh.
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reality-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - run: node scripts/reality-check.js
+    - name: Commit the run
+      run: |
+        git config user.email "alex@0xhodler.nl"
+        git config user.name "alex0xhodler"
+        git add data/reality-checks.json
+        git commit -q -m "chore: record weekly reality check"
+        for attempt in 1 2 3 4 5; do
+          if git push origin HEAD:main; then exit 0; fi
+          git pull --rebase origin main
+          sleep $((attempt * 3))
+        done
+        exit 1

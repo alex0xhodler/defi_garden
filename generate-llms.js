@@ -677,6 +677,7 @@ function buildAgentEndpointsSection(meta) {
   lines.push(`- Our 14-day forecast is not proven to beat assuming today\'s rate holds. Every resolved run is published: ${absoluteUrl('/forecast-accuracy')}`);
   lines.push(`- The DeFi Score measures yield quality, not safety. It has no audit, exploit, oracle or governance input: ${absoluteUrl('/methodology')}`);
   lines.push(`- We depend on one pool feed, DefiLlama. In December 2026 it reported DeDust pools at about $594B and our rails missed it until we added the TVL ceiling. Projects with no protocol total on DefiLlama still cannot be checked; explain_rails returns the current count and what is blocked: ${absoluteUrl('/mcp')}`);
+  lines.push(`- Every week we compare 25 random pools with the protocols\' own APIs and publish the result, misses included. Only Aave v3, Morpho vaults and Lido can be checked this way so far: ${absoluteUrl('/data/reality-checks.json')}`);
   lines.push('- Rates are a daily snapshot, not live. Check the protocol itself before moving money.');
   lines.push('- check_allocation is advice. It cannot stop a transaction; the wallet has to enforce it.');
   lines.push('- Found a wrong number? Report it with the receipt: https://github.com/alex0xhodler/defi_garden/issues');
