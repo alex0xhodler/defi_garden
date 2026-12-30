@@ -221,7 +221,9 @@
         .then(function (res) { if (!res.ok) throw new Error('pools ' + res.status); return res.json(); })
         .then(function (body) {
           var arr = body && (body.data || body);
-          return Array.isArray(arr) ? arr : [];
+          return window.TRUST_RAILS.fetchTvlCheck().then(function (check) {
+            return window.TRUST_RAILS.dropBlockedProjects(Array.isArray(arr) ? arr : [], check);
+          });
         });
     };
 

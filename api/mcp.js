@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const { PERMISSIONED_PROJECT_LIST } = require('../permissioned-projects.js');
 const llama = require('../llama-endpoints.js');
+const { BLOCK_RATIO, FLAG_RATIO } = require('../tvl-ceiling.js');
 
 // Every data file is read through a literal path.join(__dirname, '../data/<file>')
 // so Vercel's file tracer bundles it with the function. Do not build these paths
@@ -26,8 +27,9 @@ function getSnapshot() {
   const pools = raw ? (raw.pools || raw.data || []) : [];
   const asOf = (raw && raw.generatedAt) || (meta && meta.generatedAt) || null;
   // Only cache a successful load so a transient read failure can recover.
-  if (raw) _snapshot = { pools, asOf };
-  return { pools, asOf };
+  const tvlCheck = readJsonSafe(() => fs.readFileSync(path.join(__dirname, '../data/tvl-check.json'), 'utf8'));
+  if (raw) _snapshot = { pools, asOf, tvlCheck };
+  return { pools, asOf, tvlCheck };
 }
 
 /** Forecast status sentence. Track-record numbers live ONLY on /forecast-accuracy (owner decision 2026-10-25). */
@@ -41,6 +43,7 @@ const TRUST_RAILS = {
   rules: {
     sanity_cap: "Excludes any pool whose total APY exceeds 1000%",
     tvl_floor: "Excludes any pool under $100,000 USD TVL",
+    tvl_ceiling: `Excludes every pool of a project whose pools add up to ${BLOCK_RATIO}x or more of the protocol's own total TVL on DefiLlama; from ${FLAG_RATIO}x they are kept and marked tvlUnconfirmed. No verdict when DefiLlama has no protocol total`,
     anomaly_flagging: "Direct lookups flag anomalous rates and sub-floor pools explicitly"
   }
 };
@@ -142,11 +145,12 @@ function hasText(v) {
 }
 
 function notInSnapshotMessage(id) {
-  return `Pool id "${id}" is not in DeFi Garden's railed snapshot (pools below the $100K TVL floor or otherwise untracked are excluded).`;
+  return `Pool id "${id}" is not in DeFi Garden's railed snapshot (pools below the $100K TVL floor, blocked by the TVL ceiling, or otherwise untracked are excluded).`;
 }
 
-function handleToolCall(name, args, pools) {
+function handleToolCall(name, args, pools, tvlCheck) {
   args = args || {};
+  const unconfirmed = new Set(((tvlCheck && tvlCheck.flagged) || []).map(r => r.project));
 
   if (name === "find_pools") {
     const token = args.token ? String(args.token).toUpperCase() : null;
@@ -181,7 +185,8 @@ function handleToolCall(name, args, pools) {
         totalApy: totalApyOf(p),
         apyMean30d: p.apyMean30d,
         exposure: p.exposure,
-        ilRisk: p.ilRisk
+        ilRisk: p.ilRisk,
+        tvlUnconfirmed: unconfirmed.has(p.project)
       })),
       count: filtered.length,
       returned: Math.min(filtered.length, limit),
@@ -214,6 +219,7 @@ function handleToolCall(name, args, pools) {
       apyMean30d: pool.apyMean30d,
       exposure: pool.exposure,
       ilRisk: pool.ilRisk,
+      tvlUnconfirmed: unconfirmed.has(pool.project),
       anomalous,
       reason: anomalous ? `Total APY (${totalApy.toFixed(2)}%) exceeds ${TRUST_RAILS.apy_sanity_limit_percent}% sanity limit.` : null,
       belowMinTvl,
@@ -273,6 +279,7 @@ function handleToolCall(name, args, pools) {
       project: pool.project,
       chain: pool.chain,
       tvl_usd: pool.tvlUsd,
+      tvl_unconfirmed: unconfirmed.has(pool.project),
       current_apy: {
         total: totalApy,
         base: pool.apyBase || 0,
@@ -354,6 +361,7 @@ function handleToolCall(name, args, pools) {
   if (name === "explain_rails") {
     return {
       rails: TRUST_RAILS,
+      tvl_check: tvlCheck ? { blocked: tvlCheck.blocked, flagged: tvlCheck.flagged, projects_without_reference: tvlCheck.unknownProjects } : null,
       // Display-only: keyless base, never pools() (would print a Pro key if configured).
       data_source: "DefiLlama pools feed (" + llama.YIELDS_BASE + "/pools), snapshotted daily; all chains DefiLlama tracks are covered.",
       timestamp: new Date().toISOString()
@@ -470,7 +478,7 @@ module.exports = function handleMcpRequest(req, res) {
         const params = rpcReq.params || {};
         const snapshot = getSnapshot();
         try {
-          const result = handleToolCall(params.name, params.arguments, snapshot.pools);
+          const result = handleToolCall(params.name, params.arguments, snapshot.pools, snapshot.tvlCheck);
           const payload = Object.assign({ as_of: snapshot.asOf }, result);
           send(res, 200, {
             jsonrpc: "2.0",

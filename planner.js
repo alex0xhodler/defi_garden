@@ -4725,11 +4725,14 @@
       // ~85–90% of the day so bare `/` sessions paid the slow live fetch.
       var SNAPSHOT_MAX_AGE_MS = 6 * 60 * 60 * 1000;
       function goLive() {
-        fetch(window.LLAMA_ENDPOINTS.pools())
-          .then(function (r) { return r.json(); })
-          .then(function (j) {
+        Promise.all([
+          fetch(window.LLAMA_ENDPOINTS.pools()).then(function (r) { return r.json(); }),
+          window.TRUST_RAILS.fetchTvlCheck()
+        ])
+          .then(function (loaded) {
+            var j = loaded[0];
             if (!alive) return;
-            setPools((j && j.data) || []);
+            setPools(window.TRUST_RAILS.dropBlockedProjects((j && j.data) || [], loaded[1]));
             setLoadStatus('ready');
           })
           .catch(function () { if (alive) setLoadStatus('error'); });

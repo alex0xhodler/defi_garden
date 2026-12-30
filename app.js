@@ -1073,7 +1073,7 @@ function App() {
         }
       } catch (_) {}
 
-      setPools(data.data || []);
+      setPools(window.TRUST_RAILS.dropBlockedProjects(data.data || [], await window.TRUST_RAILS.fetchTvlCheck()));
       Analytics.trackPerformance('data_load_time', Date.now() - startTime, {
         pools_count: data.data?.length || 0,
         source: 'live'
@@ -1241,7 +1241,7 @@ function App() {
           }
         } catch (_) {}
 
-        setPools(data.data || []);
+        setPools(window.TRUST_RAILS.dropBlockedProjects(data.data || [], await window.TRUST_RAILS.fetchTvlCheck()));
       } catch (err) {
         // Keep the snapshot pools; they're all >= $10M so nothing regresses.
         console.error('Escape-hatch live refetch failed:', err);

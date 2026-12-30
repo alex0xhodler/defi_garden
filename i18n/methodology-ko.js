@@ -97,6 +97,7 @@ function mainHtml(rails) {
         <p>아래 안전장치는 DeFi Garden이 보여 주는 모든 값에 적용되며, 숫자를 좋아 보이게 하려고 완화하는 일은 없어요.</p>
         <ul>
             <li><strong>$${rails.tvlK}K TVL 기준.</strong> TVL이 $${rails.tvlFull} 미만인 풀은 작업 데이터에 넣지 않고, 기본 화면에도 보여 주지 않아요.</li>
+            <li><strong>TVL 상한.</strong> 한 프로젝트의 풀 TVL 합계가 DefiLlama에 나온 프로토콜 전체 TVL의 100배 이상이면 데이터 오류로 보고 그 프로젝트의 풀을 모두 제외해요. DefiLlama에 프로토콜 전체 TVL이 없으면 이 확인은 할 수 없어요.</li>
             <li><strong>${rails.apy}% APY 이상치 한도.</strong> 총 APY(기본 수익 + 보상)가 ${rails.apy}%를 넘는 풀은 이상치로 봐요. 경고 표시를 붙이고, 정상 풀보다 아래로 정렬하며, 점수 풀 페이지와 검증 기록에서는 제외해요.</li>
             <li><strong>이상 징후 표시.</strong> 비정상적인 금리와 기준 미달 풀은 점수 속에 숨기지 않고 분명하게 표시해요.</li>
             <li><strong>접근 방식 표시.</strong> 풀 페이지에는 누구나 이용할 수 있는 풀인지, 제한된 풀(KYC, 적격 투자자 또는 적격 매수자 전용)인지 표시해요. 제한 프로젝트 목록을 직접 관리해서 반영해요.</li>
