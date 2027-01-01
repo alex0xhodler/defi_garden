@@ -1152,23 +1152,23 @@
       "permanent": true
     },
     {
-      "source": "/pools/morpho-blue-steakusdc-ethereum",
-      "destination": "/chains/ethereum",
+      "source": "/pools/morpho-blue-steakusdc-base-81ae88",
+      "destination": "/chains/base",
       "permanent": true
     },
     {
-      "source": "/ko/pools/morpho-blue-steakusdc-ethereum",
-      "destination": "/ko/chains/ethereum",
+      "source": "/ko/pools/morpho-blue-steakusdc-base-81ae88",
+      "destination": "/ko/chains/base",
       "permanent": true
     },
     {
-      "source": "/pt/pools/morpho-blue-steakusdc-ethereum",
-      "destination": "/pt/chains/ethereum",
+      "source": "/pt/pools/morpho-blue-steakusdc-base-81ae88",
+      "destination": "/pt/chains/base",
       "permanent": true
     },
     {
-      "source": "/es/pools/morpho-blue-steakusdc-ethereum",
-      "destination": "/es/chains/ethereum",
+      "source": "/es/pools/morpho-blue-steakusdc-base-81ae88",
+      "destination": "/es/chains/base",
       "permanent": true
     },
     {
